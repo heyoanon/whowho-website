@@ -3835,6 +3835,51 @@
                 builtinGame: 'flappy',
                 vibeMatch: 'Iconic pixel flap timing, glowing neon pipes, and pure one-more-try arcade addiction!',
                 description: 'Tap to flap through treacherous neon laser pipes and collect shimmering golden coins. Simple controls, impossible precision, pure retro challenge.'
+            },
+            {
+                title: 'TIC-TAC-TOE',
+                year: '1975',
+                developer: 'ARCADE VAULT',
+                genre: 'PUZZLE / STRATEGY',
+                builtinGame: 'tictactoe',
+                vibeMatch: 'Glowing neon cyber-grid with smart AI and 2-player local competition!',
+                description: 'The definitive classic strategy game reimagined in neon cyan and magenta. Challenge the Cyber-AI or pass-and-play with a friend!'
+            },
+            {
+                title: '2048',
+                year: '2014',
+                developer: 'GABRIELE CIRULLI',
+                genre: 'SLIDING PUZZLE',
+                builtinGame: 'game2048',
+                vibeMatch: 'Hypnotic neon block merging with vibrant color shifts and addictive high-score chasing!',
+                description: 'Slide numbers across the grid with arrow keys or swipe gestures. Merge matching blocks together to reach the legendary 2048 neon tile!'
+            },
+            {
+                title: 'MINESWEEPER',
+                year: '1989',
+                developer: 'ROBERT DONNER',
+                genre: 'RETRO LOGIC',
+                builtinGame: 'minesweeper',
+                vibeMatch: 'Vintage 90s OS nostalgia reimagined with neon cyber-mines and pulse radar detection!',
+                description: 'Carefully uncover the safe cyber-grid without detonating hidden mines! Use proximity number clues to flag hazards and clear the sector.'
+            },
+            {
+                title: 'CONNECT FOUR',
+                year: '1974',
+                developer: 'MILTON BRADLEY',
+                genre: 'VERTICAL STRATEGY',
+                builtinGame: 'connect4',
+                vibeMatch: 'Gravity-fed arcade disc drops with strategic combo lines against smart CPU defense!',
+                description: 'Drop glowing discs into the 7x6 arcade grid. Line up four consecutive tokens vertically, horizontally, or diagonally to win.'
+            },
+            {
+                title: 'PIXEL MEMORY',
+                year: '1985',
+                developer: 'ARCADE VAULT',
+                genre: 'BRAIN / MATCHING',
+                builtinGame: 'memory',
+                vibeMatch: 'Charming 8-bit memory cards featuring iconic retro sprites: Pac-Man, Ghosts, Space Invaders & Power Stars!',
+                description: 'Test your concentration and memory! Flip matching pairs of classic pixel art sprites with the lowest moves and fastest time.'
             }
         ];
 
@@ -3859,7 +3904,12 @@
                 asteroids: 'ASTEROIDS',
                 racer: 'NEON RACER',
                 flappy: 'FLAPPY PIXEL',
-                donkey: 'DONKEY HOP'
+                donkey: 'DONKEY HOP',
+                tictactoe: 'TIC-TAC-TOE',
+                game2048: '2048',
+                minesweeper: 'MINESWEEPER',
+                connect4: 'CONNECT FOUR',
+                memory: 'PIXEL MEMORY'
             };
             const arcadeName = titleMap[gameType] || 'PAC-MAN';
 
@@ -3963,7 +4013,12 @@
         // ==========================================
         // BUILT-IN RETRO ARCADE PLAYER & MINI-GAMES
         // ==========================================
+        let arcadeCanvasCleanup = null;
         function stopArcadeGame(resetButtons = false) {
+            if (arcadeCanvasCleanup) {
+                try { arcadeCanvasCleanup(); } catch (e) {}
+                arcadeCanvasCleanup = null;
+            }
             if (arcadeAnimFrame) {
                 cancelAnimationFrame(arcadeAnimFrame);
                 arcadeAnimFrame = null;
@@ -4025,7 +4080,12 @@
                 asteroids: 'ASTEROIDS',
                 racer: 'NEON RACER',
                 flappy: 'FLAPPY PIXEL',
-                donkey: 'DONKEY HOP'
+                donkey: 'DONKEY HOP',
+                tictactoe: 'TIC-TAC-TOE',
+                game2048: '2048',
+                minesweeper: 'MINESWEEPER',
+                connect4: 'CONNECT FOUR',
+                memory: 'PIXEL MEMORY'
             };
             const displayTitle = titleMap[gameType] || 'PAC-MAN';
 
@@ -4055,6 +4115,11 @@
                         <button type="button" class="arcade-tab-btn ${gameType === 'racer' ? 'active' : ''}" data-type="racer">RACER</button>
                         <button type="button" class="arcade-tab-btn ${gameType === 'flappy' ? 'active' : ''}" data-type="flappy">FLAPPY</button>
                         <button type="button" class="arcade-tab-btn ${gameType === 'donkey' ? 'active' : ''}" data-type="donkey">BARREL JUMP</button>
+                        <button type="button" class="arcade-tab-btn ${gameType === 'tictactoe' ? 'active' : ''}" data-type="tictactoe">TIC-TAC-TOE</button>
+                        <button type="button" class="arcade-tab-btn ${gameType === 'game2048' ? 'active' : ''}" data-type="game2048">2048</button>
+                        <button type="button" class="arcade-tab-btn ${gameType === 'minesweeper' ? 'active' : ''}" data-type="minesweeper">MINESWEEPER</button>
+                        <button type="button" class="arcade-tab-btn ${gameType === 'connect4' ? 'active' : ''}" data-type="connect4">CONNECT 4</button>
+                        <button type="button" class="arcade-tab-btn ${gameType === 'memory' ? 'active' : ''}" data-type="memory">MEMORY</button>
                     </div>
 
                     <div class="arcade-screen-container">
@@ -4243,7 +4308,12 @@
                 asteroids: 'ASTEROIDS',
                 racer: 'NEON RACER',
                 flappy: 'FLAPPY PIXEL',
-                donkey: 'DONKEY HOP'
+                donkey: 'DONKEY HOP',
+                tictactoe: 'TIC-TAC-TOE',
+                game2048: '2048',
+                minesweeper: 'MINESWEEPER',
+                connect4: 'CONNECT FOUR',
+                memory: 'PIXEL MEMORY'
             };
             if (nameEl) nameEl.textContent = titleMap[gameType] || 'PAC-MAN';
 
@@ -4274,6 +4344,16 @@
                 runFlappyGame(canvas);
             } else if (gameType === 'donkey') {
                 runDonkeyGame(canvas);
+            } else if (gameType === 'tictactoe') {
+                runTicTacToeGame(canvas);
+            } else if (gameType === 'game2048') {
+                run2048Game(canvas);
+            } else if (gameType === 'minesweeper') {
+                runMinesweeperGame(canvas);
+            } else if (gameType === 'connect4') {
+                runConnectFourGame(canvas);
+            } else if (gameType === 'memory') {
+                runMemoryGame(canvas);
             }
         }
 
@@ -6436,6 +6516,1342 @@
                 arcadeAnimFrame = requestAnimationFrame(loop);
             }
             arcadeAnimFrame = requestAnimationFrame(loop);
+        }
+
+        // ==========================================
+        // RETRO TIC-TAC-TOE (NEON XO ARENA)
+        // ==========================================
+        function runTicTacToeGame(canvas) {
+            const ctx = canvas.getContext('2d');
+            let board = [0, 0, 0, 0, 0, 0, 0, 0, 0]; // 0=empty, 1=X, 2=O
+            let cursorX = 1;
+            let cursorY = 1;
+            let turn = 1; // 1 = X, 2 = O
+            let vsAi = true;
+            let xWins = 0;
+            let oWins = 0;
+            let ties = 0;
+            let winningLine = null; // [a, b, c]
+            let gameOver = false;
+            let statusMsg = "PLAYER X TURN";
+            let aiTimer = null;
+            let moveCooldown = 0;
+            let pulseTime = 0;
+
+            const WIN_COMBOS = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                [0, 4, 8], [2, 4, 6]
+            ];
+
+            function checkWinner(b) {
+                for (const [a, bIdx, c] of WIN_COMBOS) {
+                    if (b[a] !== 0 && b[a] === b[bIdx] && b[a] === b[c]) {
+                        return { winner: b[a], line: [a, bIdx, c] };
+                    }
+                }
+                if (b.every(cell => cell !== 0)) {
+                    return { winner: 0, line: null };
+                }
+                return null;
+            }
+
+            function makeMove(idx) {
+                if (gameOver || board[idx] !== 0) return;
+                board[idx] = turn;
+                playArcadeBeep(turn === 1 ? 520 : 660, 400, 0.05);
+
+                const result = checkWinner(board);
+                if (result) {
+                    gameOver = true;
+                    if (result.winner === 1) {
+                        xWins++;
+                        winningLine = result.line;
+                        statusMsg = vsAi ? "YOU WIN! [TAP TO REPLAY]" : "PLAYER X WINS! [TAP TO REPLAY]";
+                        updateArcadeScoreDisplay(xWins * 100);
+                        playArcadeBeep(587, 880, 0.25);
+                    } else if (result.winner === 2) {
+                        oWins++;
+                        winningLine = result.line;
+                        statusMsg = vsAi ? "CYBER-AI WINS! [TAP TO REPLAY]" : "PLAYER O WINS! [TAP TO REPLAY]";
+                        playArcadeBeep(330, 220, 0.25, 'sawtooth');
+                    } else {
+                        ties++;
+                        statusMsg = "DRAW / CAT'S GAME! [TAP TO REPLAY]";
+                        playArcadeBeep(400, 300, 0.15);
+                    }
+                    return;
+                }
+
+                turn = turn === 1 ? 2 : 1;
+                statusMsg = turn === 1 ? "PLAYER X TURN" : (vsAi ? "AI THINKING..." : "PLAYER O TURN");
+
+                if (vsAi && turn === 2 && !gameOver) {
+                    aiTimer = setTimeout(aiPlay, 320);
+                }
+            }
+
+            function aiPlay() {
+                if (gameOver || turn !== 2) return;
+                // 1. Can AI win immediately?
+                for (let i = 0; i < 9; i++) {
+                    if (board[i] === 0) {
+                        board[i] = 2;
+                        if (checkWinner(board)?.winner === 2) {
+                            board[i] = 0;
+                            makeMove(i);
+                            return;
+                        }
+                        board[i] = 0;
+                    }
+                }
+                // 2. Can Player win next? Block them!
+                for (let i = 0; i < 9; i++) {
+                    if (board[i] === 0) {
+                        board[i] = 1;
+                        if (checkWinner(board)?.winner === 1) {
+                            board[i] = 0;
+                            makeMove(i);
+                            return;
+                        }
+                        board[i] = 0;
+                    }
+                }
+                // 3. Take center if available
+                if (board[4] === 0) {
+                    makeMove(4);
+                    return;
+                }
+                // 4. Take corners
+                const corners = [0, 2, 6, 8].filter(c => board[c] === 0);
+                if (corners.length > 0) {
+                    makeMove(corners[Math.floor(Math.random() * corners.length)]);
+                    return;
+                }
+                // 5. Take any remaining
+                const remaining = [1, 3, 5, 7].filter(r => board[r] === 0);
+                if (remaining.length > 0) {
+                    makeMove(remaining[Math.floor(Math.random() * remaining.length)]);
+                }
+            }
+
+            function resetBoard() {
+                board = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+                winningLine = null;
+                gameOver = false;
+                turn = 1;
+                statusMsg = "PLAYER X TURN";
+            }
+
+            const onCanvasPointerDown = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                const x = (e.clientX - rect.left) * scaleX;
+                const y = (e.clientY - rect.top) * scaleY;
+
+                // Mode toggle button at top (y: 6..28, x: 10..120)
+                if (y >= 6 && y <= 28 && x >= 10 && x <= 120) {
+                    vsAi = !vsAi;
+                    xWins = 0; oWins = 0; ties = 0;
+                    resetBoard();
+                    playArcadeBeep(600, 800, 0.08);
+                    return;
+                }
+
+                if (gameOver) {
+                    resetBoard();
+                    playArcadeBeep(520, 680, 0.06);
+                    return;
+                }
+
+                // Grid bounds: x: 45..255, y: 55..265 (each cell 70x70)
+                if (x >= 45 && x <= 255 && y >= 55 && y <= 265) {
+                    const c = Math.floor((x - 45) / 70);
+                    const r = Math.floor((y - 55) / 70);
+                    if (c >= 0 && c < 3 && r >= 0 && r < 3) {
+                        cursorX = c;
+                        cursorY = r;
+                        makeMove(r * 3 + c);
+                    }
+                }
+            };
+
+            canvas.addEventListener('pointerdown', onCanvasPointerDown);
+            arcadeCanvasCleanup = () => {
+                canvas.removeEventListener('pointerdown', onCanvasPointerDown);
+                if (aiTimer) clearTimeout(aiTimer);
+            };
+
+            function draw() {
+                pulseTime += 0.05;
+                ctx.fillStyle = '#050510';
+                ctx.fillRect(0, 0, 300, 300);
+
+                // Top Bar
+                ctx.fillStyle = '#11182c';
+                ctx.strokeStyle = '#00f0ff';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(10, 6, 110, 22);
+                ctx.fillRect(10, 6, 110, 22);
+
+                ctx.font = '8px monospace';
+                ctx.fillStyle = vsAi ? '#00f0ff' : '#ffd700';
+                ctx.fillText(vsAi ? '⚡ VS AI [TAP]' : '👥 2-PLAYER [TAP]', 14, 20);
+
+                // Score text
+                ctx.fillStyle = '#9ab7ff';
+                ctx.font = '8px monospace';
+                ctx.fillText(`X:${xWins} O:${oWins} T:${ties}`, 135, 20);
+
+                // Grid background box
+                ctx.strokeStyle = 'rgba(0, 76, 255, 0.4)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(45, 55, 210, 210);
+
+                // Grid Lines
+                ctx.strokeStyle = '#00f0ff';
+                ctx.lineWidth = 3;
+                ctx.shadowColor = '#00f0ff';
+                ctx.shadowBlur = 8;
+                ctx.beginPath();
+                ctx.moveTo(115, 55); ctx.lineTo(115, 265);
+                ctx.moveTo(185, 55); ctx.lineTo(185, 265);
+                ctx.moveTo(45, 125); ctx.lineTo(255, 125);
+                ctx.moveTo(45, 195); ctx.lineTo(255, 195);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                // Draw Cursor
+                if (!gameOver) {
+                    const curLeft = 45 + cursorX * 70 + 4;
+                    const curTop = 55 + cursorY * 70 + 4;
+                    const curGlow = Math.sin(pulseTime * 3) * 0.3 + 0.7;
+                    ctx.strokeStyle = `rgba(255, 215, 0, ${curGlow})`;
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(curLeft, curTop, 62, 62);
+                }
+
+                // Draw X and O marks
+                for (let r = 0; r < 3; r++) {
+                    for (let c = 0; c < 3; c++) {
+                        const val = board[r * 3 + c];
+                        const cx = 45 + c * 70 + 35;
+                        const cy = 55 + r * 70 + 35;
+
+                        if (val === 1) {
+                            ctx.strokeStyle = '#00f0ff';
+                            ctx.shadowColor = '#00f0ff';
+                            ctx.shadowBlur = 10;
+                            ctx.lineWidth = 5;
+                            ctx.beginPath();
+                            ctx.moveTo(cx - 20, cy - 20);
+                            ctx.lineTo(cx + 20, cy + 20);
+                            ctx.moveTo(cx + 20, cy - 20);
+                            ctx.lineTo(cx - 20, cy + 20);
+                            ctx.stroke();
+                            ctx.shadowBlur = 0;
+                        } else if (val === 2) {
+                            ctx.strokeStyle = '#ff0077';
+                            ctx.shadowColor = '#ff0077';
+                            ctx.shadowBlur = 10;
+                            ctx.lineWidth = 5;
+                            ctx.beginPath();
+                            ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+                            ctx.stroke();
+                            ctx.shadowBlur = 0;
+                        }
+                    }
+                }
+
+                // Winning Line
+                if (winningLine) {
+                    const startIdx = winningLine[0];
+                    const endIdx = winningLine[2];
+                    const sx = 45 + (startIdx % 3) * 70 + 35;
+                    const sy = 55 + Math.floor(startIdx / 3) * 70 + 35;
+                    const ex = 45 + (endIdx % 3) * 70 + 35;
+                    const ey = 55 + Math.floor(endIdx / 3) * 70 + 35;
+
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.shadowColor = '#ffd700';
+                    ctx.shadowBlur = 16;
+                    ctx.lineWidth = 6;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, sy);
+                    ctx.lineTo(ex, ey);
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+                }
+
+                // Bottom Status message
+                ctx.fillStyle = gameOver ? '#00ff88' : '#ffffff';
+                ctx.font = '8px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(statusMsg, 150, 285);
+                ctx.textAlign = 'left';
+
+                // Controls
+                if (moveCooldown > 0) moveCooldown--;
+                if (moveCooldown === 0 && !gameOver) {
+                    if (arcadeActiveInputs.left && cursorX > 0) { cursorX--; moveCooldown = 10; playArcadeBeep(400, 380, 0.03); }
+                    else if (arcadeActiveInputs.right && cursorX < 2) { cursorX++; moveCooldown = 10; playArcadeBeep(400, 420, 0.03); }
+                    else if (arcadeActiveInputs.up && cursorY > 0) { cursorY--; moveCooldown = 10; playArcadeBeep(400, 450, 0.03); }
+                    else if (arcadeActiveInputs.down && cursorY < 2) { cursorY++; moveCooldown = 10; playArcadeBeep(400, 350, 0.03); }
+                }
+
+                if ((arcadeActiveInputs.action || arcadeDiscreteActionTriggered)) {
+                    arcadeDiscreteActionTriggered = false;
+                    if (gameOver) {
+                        resetBoard();
+                        playArcadeBeep(520, 680, 0.06);
+                    } else {
+                        makeMove(cursorY * 3 + cursorX);
+                    }
+                }
+
+                arcadeAnimFrame = requestAnimationFrame(draw);
+            }
+
+            arcadeAnimFrame = requestAnimationFrame(draw);
+        }
+
+        // ==========================================
+        // RETRO 2048 (NEON MULTIPLIER PUZZLE)
+        // ==========================================
+        function run2048Game(canvas) {
+            const ctx = canvas.getContext('2d');
+            let grid = [
+                [0, 0, 0, 0],
+                [0, 0, 0, 0],
+                [0, 0, 0, 0],
+                [0, 0, 0, 0]
+            ];
+            let score = 0;
+            let bestScore = parseInt(localStorage.getItem('whowho_2048_best') || '0', 10) || 0;
+            let gameOver = false;
+            let hasWon = false;
+            let slideCooldown = 0;
+
+            const TILE_COLORS = {
+                2:    { bg: '#0b2b40', border: '#00f0ff', text: '#00f0ff' },
+                4:    { bg: '#0b3d2c', border: '#00ff88', text: '#00ff88' },
+                8:    { bg: '#3d3800', border: '#ffee00', text: '#ffee00' },
+                16:   { bg: '#4d2a00', border: '#ff8800', text: '#ff8800' },
+                32:   { bg: '#4d0b28', border: '#ff0066', text: '#ff0066' },
+                64:   { bg: '#400b48', border: '#ff00ff', text: '#ff00ff' },
+                128:  { bg: '#2b0b4d', border: '#aa44ff', text: '#ffffff' },
+                256:  { bg: '#4a3d00', border: '#ffd700', text: '#ffffff' },
+                512:  { bg: '#4d1400', border: '#ff3300', text: '#ffffff' },
+                1024: { bg: '#004a4a', border: '#00ffff', text: '#ffffff' },
+                2048: { bg: '#000000', border: '#ffd700', text: '#ffd700' }
+            };
+
+            function spawnTile() {
+                const empty = [];
+                for (let r = 0; r < 4; r++) {
+                    for (let c = 0; c < 4; c++) {
+                        if (grid[r][c] === 0) empty.push({ r, c });
+                    }
+                }
+                if (empty.length === 0) return;
+                const pick = empty[Math.floor(Math.random() * empty.length)];
+                grid[pick.r][pick.c] = Math.random() < 0.9 ? 2 : 4;
+            }
+
+            function canMove() {
+                for (let r = 0; r < 4; r++) {
+                    for (let c = 0; c < 4; c++) {
+                        if (grid[r][c] === 0) return true;
+                        if (c < 3 && grid[r][c] === grid[r][c + 1]) return true;
+                        if (r < 3 && grid[r][c] === grid[r + 1][c]) return true;
+                    }
+                }
+                return false;
+            }
+
+            function slide(direction) {
+                if (gameOver) return;
+                let moved = false;
+                let mergedScore = 0;
+
+                function slideRow(row) {
+                    let arr = row.filter(val => val !== 0);
+                    for (let i = 0; i < arr.length - 1; i++) {
+                        if (arr[i] === arr[i + 1]) {
+                            arr[i] *= 2;
+                            mergedScore += arr[i];
+                            if (arr[i] === 2048 && !hasWon) {
+                                hasWon = true;
+                                playArcadeBeep(659, 1318, 0.4);
+                            }
+                            arr.splice(i + 1, 1);
+                        }
+                    }
+                    while (arr.length < 4) arr.push(0);
+                    return arr;
+                }
+
+                if (direction === 'left') {
+                    for (let r = 0; r < 4; r++) {
+                        const original = [...grid[r]];
+                        grid[r] = slideRow(grid[r]);
+                        if (grid[r].some((val, idx) => val !== original[idx])) moved = true;
+                    }
+                } else if (direction === 'right') {
+                    for (let r = 0; r < 4; r++) {
+                        const original = [...grid[r]];
+                        const rev = slideRow([...grid[r]].reverse()).reverse();
+                        grid[r] = rev;
+                        if (grid[r].some((val, idx) => val !== original[idx])) moved = true;
+                    }
+                } else if (direction === 'up') {
+                    for (let c = 0; c < 4; c++) {
+                        const original = [grid[0][c], grid[1][c], grid[2][c], grid[3][c]];
+                        const slid = slideRow(original);
+                        for (let r = 0; r < 4; r++) {
+                            if (grid[r][c] !== slid[r]) moved = true;
+                            grid[r][c] = slid[r];
+                        }
+                    }
+                } else if (direction === 'down') {
+                    for (let c = 0; c < 4; c++) {
+                        const original = [grid[0][c], grid[1][c], grid[2][c], grid[3][c]];
+                        const slid = slideRow([...original].reverse()).reverse();
+                        for (let r = 0; r < 4; r++) {
+                            if (grid[r][c] !== slid[r]) moved = true;
+                            grid[r][c] = slid[r];
+                        }
+                    }
+                }
+
+                if (moved) {
+                    score += mergedScore;
+                    if (score > bestScore) {
+                        bestScore = score;
+                        try { localStorage.setItem('whowho_2048_best', String(bestScore)); } catch (e) {}
+                    }
+                    updateArcadeScoreDisplay(score);
+                    playArcadeBeep(mergedScore > 0 ? 520 : 380, 500, 0.04);
+                    spawnTile();
+                    if (!canMove()) {
+                        gameOver = true;
+                        playArcadeBeep(240, 120, 0.3, 'sawtooth');
+                        showArcadeOverlay('GAME OVER! SCORE: ' + score);
+                    }
+                }
+            }
+
+            spawnTile();
+            spawnTile();
+
+            let touchStartX = 0;
+            let touchStartY = 0;
+            const onPointerDown = (e) => {
+                touchStartX = e.clientX;
+                touchStartY = e.clientY;
+            };
+            const onPointerUp = (e) => {
+                const dx = e.clientX - touchStartX;
+                const dy = e.clientY - touchStartY;
+                if (Math.abs(dx) > 25 || Math.abs(dy) > 25) {
+                    if (Math.abs(dx) > Math.abs(dy)) {
+                        slide(dx > 0 ? 'right' : 'left');
+                    } else {
+                        slide(dy > 0 ? 'down' : 'up');
+                    }
+                }
+            };
+
+            canvas.addEventListener('pointerdown', onPointerDown);
+            window.addEventListener('pointerup', onPointerUp);
+            arcadeCanvasCleanup = () => {
+                canvas.removeEventListener('pointerdown', onPointerDown);
+                window.removeEventListener('pointerup', onPointerUp);
+            };
+
+            function draw() {
+                ctx.fillStyle = '#060614';
+                ctx.fillRect(0, 0, 300, 300);
+
+                // Top stats
+                ctx.fillStyle = '#9ab7ff';
+                ctx.font = '9px monospace';
+                ctx.fillText(`SCORE: ${score}`, 16, 22);
+                ctx.fillStyle = '#ffd700';
+                ctx.fillText(`BEST: ${bestScore}`, 180, 22);
+
+                // Grid background
+                const gx = 20, gy = 35, gw = 260, gh = 250;
+                ctx.fillStyle = '#0f1426';
+                ctx.strokeStyle = '#004cff';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(gx, gy, gw, gh);
+                ctx.fillRect(gx, gy, gw, gh);
+
+                // Draw cells
+                const cellW = 58, cellH = 55, gap = 6;
+                for (let r = 0; r < 4; r++) {
+                    for (let c = 0; c < 4; c++) {
+                        const val = grid[r][c];
+                        const cx = gx + 6 + c * (cellW + gap);
+                        const cy = gy + 6 + r * (cellH + gap);
+
+                        if (val === 0) {
+                            ctx.fillStyle = '#171c33';
+                            ctx.fillRect(cx, cy, cellW, cellH);
+                        } else {
+                            const conf = TILE_COLORS[val] || { bg: '#4a004a', border: '#ffd700', text: '#ffffff' };
+                            ctx.fillStyle = conf.bg;
+                            ctx.strokeStyle = conf.border;
+                            ctx.lineWidth = 2;
+                            ctx.fillRect(cx, cy, cellW, cellH);
+                            ctx.strokeRect(cx, cy, cellW, cellH);
+
+                            ctx.fillStyle = conf.text;
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.font = val >= 1024 ? '11px monospace' : (val >= 128 ? '13px monospace' : '15px monospace');
+                            ctx.fillText(String(val), cx + cellW / 2, cy + cellH / 2);
+                            ctx.textAlign = 'left';
+                            ctx.textBaseline = 'alphabetic';
+                        }
+                    }
+                }
+
+                // Controls
+                if (slideCooldown > 0) slideCooldown--;
+                if (slideCooldown === 0 && !gameOver) {
+                    if (arcadeActiveInputs.left) { slide('left'); slideCooldown = 12; }
+                    else if (arcadeActiveInputs.right) { slide('right'); slideCooldown = 12; }
+                    else if (arcadeActiveInputs.up) { slide('up'); slideCooldown = 12; }
+                    else if (arcadeActiveInputs.down) { slide('down'); slideCooldown = 12; }
+                }
+
+                if (!gameOver) {
+                    arcadeAnimFrame = requestAnimationFrame(draw);
+                }
+            }
+
+            arcadeAnimFrame = requestAnimationFrame(draw);
+        }
+
+        // ==========================================
+        // CYBER MINESWEEPER (PIXEL SWEEPER)
+        // ==========================================
+        function runMinesweeperGame(canvas) {
+            const ctx = canvas.getContext('2d');
+            const rows = 8;
+            const cols = 8;
+            const totalMines = 10;
+            let board = [];
+            let cursorR = 3;
+            let cursorC = 3;
+            let firstClick = true;
+            let flagMode = false;
+            let minesLeft = totalMines;
+            let gameOver = false;
+            let gameWon = false;
+            let timerSeconds = 0;
+            let timerInterval = null;
+            let moveCooldown = 0;
+
+            function initBoard() {
+                board = [];
+                for (let r = 0; r < rows; r++) {
+                    const row = [];
+                    for (let c = 0; c < cols; c++) {
+                        row.push({ mine: false, revealed: false, flagged: false, count: 0 });
+                    }
+                    board.push(row);
+                }
+            }
+
+            function placeMines(excludeR, excludeC) {
+                let placed = 0;
+                while (placed < totalMines) {
+                    const r = Math.floor(Math.random() * rows);
+                    const c = Math.floor(Math.random() * cols);
+                    if ((r === excludeR && c === excludeC) || board[r][c].mine) continue;
+                    board[r][c].mine = true;
+                    placed++;
+                }
+
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        if (board[r][c].mine) continue;
+                        let count = 0;
+                        for (let dr = -1; dr <= 1; dr++) {
+                            for (let dc = -1; dc <= 1; dc++) {
+                                const nr = r + dr, nc = c + dc;
+                                if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && board[nr][nc].mine) {
+                                    count++;
+                                }
+                            }
+                        }
+                        board[r][c].count = count;
+                    }
+                }
+            }
+
+            function revealCell(r, c) {
+                if (r < 0 || r >= rows || c < 0 || c >= cols || gameOver || gameWon) return;
+                const cell = board[r][c];
+                if (cell.revealed || cell.flagged) return;
+
+                if (firstClick) {
+                    firstClick = false;
+                    placeMines(r, c);
+                    timerInterval = setInterval(() => { if (!gameOver && !gameWon) timerSeconds++; }, 1000);
+                }
+
+                cell.revealed = true;
+                if (cell.mine) {
+                    gameOver = true;
+                    if (timerInterval) clearInterval(timerInterval);
+                    for (let rr = 0; rr < rows; rr++) {
+                        for (let cc = 0; cc < cols; cc++) {
+                            if (board[rr][cc].mine) board[rr][cc].revealed = true;
+                        }
+                    }
+                    playArcadeBeep(180, 60, 0.35, 'sawtooth');
+                    showArcadeOverlay('CYBER MINE DETONATED! TRY AGAIN?');
+                    return;
+                }
+
+                playArcadeBeep(420, 500, 0.03);
+
+                if (cell.count === 0) {
+                    for (let dr = -1; dr <= 1; dr++) {
+                        for (let dc = -1; dc <= 1; dc++) {
+                            revealCell(r + dr, c + dc);
+                        }
+                    }
+                }
+
+                let unrevealedSafe = 0;
+                for (let rr = 0; rr < rows; rr++) {
+                    for (let cc = 0; cc < cols; cc++) {
+                        if (!board[rr][cc].mine && !board[rr][cc].revealed) unrevealedSafe++;
+                    }
+                }
+                if (unrevealedSafe === 0) {
+                    gameWon = true;
+                    if (timerInterval) clearInterval(timerInterval);
+                    const finalScore = Math.max(100, 1000 - timerSeconds * 5);
+                    updateArcadeScoreDisplay(finalScore);
+                    playArcadeBeep(523, 1046, 0.3);
+                    showArcadeOverlay(`SECTOR CLEARED! TIME: ${timerSeconds}s SCORE: ${finalScore}`);
+                }
+            }
+
+            function toggleFlag(r, c) {
+                if (r < 0 || r >= rows || c < 0 || c >= cols || gameOver || gameWon) return;
+                const cell = board[r][c];
+                if (cell.revealed) return;
+                cell.flagged = !cell.flagged;
+                minesLeft += cell.flagged ? -1 : 1;
+                playArcadeBeep(650, 750, 0.04);
+            }
+
+            initBoard();
+
+            const onPointerDown = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                const x = (e.clientX - rect.left) * scaleX;
+                const y = (e.clientY - rect.top) * scaleY;
+
+                // Flag toggle button (x: 180..285, y: 6..28)
+                if (y >= 6 && y <= 28 && x >= 180 && x <= 285) {
+                    flagMode = !flagMode;
+                    playArcadeBeep(550, 700, 0.05);
+                    return;
+                }
+
+                // Restart smiley button (x: 135..165, y: 6..28)
+                if (y >= 6 && y <= 28 && x >= 135 && x <= 165) {
+                    if (timerInterval) clearInterval(timerInterval);
+                    timerSeconds = 0;
+                    firstClick = true;
+                    gameOver = false;
+                    gameWon = false;
+                    minesLeft = totalMines;
+                    initBoard();
+                    playArcadeBeep(500, 650, 0.06);
+                    return;
+                }
+
+                // Grid click: cell size 30, gap 2, offset x: 22, y: 36
+                if (x >= 22 && x <= 22 + 8 * 32 && y >= 36 && y <= 36 + 8 * 32) {
+                    const c = Math.floor((x - 22) / 32);
+                    const r = Math.floor((y - 36) / 32);
+                    if (r >= 0 && r < rows && c >= 0 && c < cols) {
+                        cursorR = r;
+                        cursorC = c;
+                        if (e.button === 2 || flagMode) {
+                            toggleFlag(r, c);
+                        } else {
+                            revealCell(r, c);
+                        }
+                    }
+                }
+            };
+
+            canvas.addEventListener('pointerdown', onPointerDown);
+            arcadeCanvasCleanup = () => {
+                canvas.removeEventListener('pointerdown', onPointerDown);
+                if (timerInterval) clearInterval(timerInterval);
+            };
+
+            const NUMBER_COLORS = ['', '#00f0ff', '#00ff88', '#ff3366', '#aa44ff', '#ff8800', '#00e5ff', '#ff00ff', '#ffffff'];
+
+            function draw() {
+                ctx.fillStyle = '#050714';
+                ctx.fillRect(0, 0, 300, 300);
+
+                // Top Header
+                ctx.fillStyle = '#ff3366';
+                ctx.font = '10px monospace';
+                ctx.fillText(`💣 ${String(minesLeft).padStart(2, '0')}`, 16, 22);
+
+                ctx.fillStyle = '#ffd700';
+                ctx.textAlign = 'center';
+                ctx.font = '14px monospace';
+                ctx.fillText(gameOver ? '😵' : (gameWon ? '😎' : '😊'), 150, 23);
+                ctx.textAlign = 'left';
+
+                ctx.fillStyle = flagMode ? '#ff8800' : '#11182c';
+                ctx.strokeStyle = '#ff8800';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(190, 6, 95, 22);
+                ctx.fillRect(190, 6, 95, 22);
+                ctx.fillStyle = flagMode ? '#ffffff' : '#ffaa00';
+                ctx.font = '8px monospace';
+                ctx.fillText(flagMode ? '🚩 FLAG: ON' : '🚩 FLAG: OFF', 196, 20);
+
+                // Grid background
+                ctx.strokeStyle = '#004cff';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(20, 34, 260, 260);
+
+                // Draw cells
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const cell = board[r][c];
+                        const cx = 22 + c * 32;
+                        const cy = 36 + r * 32;
+
+                        if (cell.revealed) {
+                            if (cell.mine) {
+                                ctx.fillStyle = '#ff0044';
+                                ctx.fillRect(cx, cy, 30, 30);
+                                ctx.fillStyle = '#ffffff';
+                                ctx.font = '13px monospace';
+                                ctx.fillText('💣', cx + 7, cy + 20);
+                            } else {
+                                ctx.fillStyle = '#0d1222';
+                                ctx.fillRect(cx, cy, 30, 30);
+                                if (cell.count > 0) {
+                                    ctx.fillStyle = NUMBER_COLORS[cell.count] || '#ffffff';
+                                    ctx.font = 'bold 12px monospace';
+                                    ctx.fillText(String(cell.count), cx + 11, cy + 20);
+                                }
+                            }
+                        } else {
+                            ctx.fillStyle = '#161d36';
+                            ctx.fillRect(cx, cy, 30, 30);
+                            ctx.strokeStyle = 'rgba(0, 240, 255, 0.2)';
+                            ctx.lineWidth = 1;
+                            ctx.strokeRect(cx, cy, 30, 30);
+
+                            if (cell.flagged) {
+                                ctx.fillStyle = '#ffd700';
+                                ctx.font = '12px monospace';
+                                ctx.fillText('🚩', cx + 8, cy + 20);
+                            }
+                        }
+
+                        if (r === cursorR && c === cursorC) {
+                            ctx.strokeStyle = '#ffd700';
+                            ctx.lineWidth = 2;
+                            ctx.strokeRect(cx + 1, cy + 1, 28, 28);
+                        }
+                    }
+                }
+
+                // Controls
+                if (moveCooldown > 0) moveCooldown--;
+                if (moveCooldown === 0 && !gameOver && !gameWon) {
+                    if (arcadeActiveInputs.left && cursorC > 0) { cursorC--; moveCooldown = 9; }
+                    else if (arcadeActiveInputs.right && cursorC < cols - 1) { cursorC++; moveCooldown = 9; }
+                    else if (arcadeActiveInputs.up && cursorR > 0) { cursorR--; moveCooldown = 9; }
+                    else if (arcadeActiveInputs.down && cursorR < rows - 1) { cursorR++; moveCooldown = 9; }
+                }
+
+                if ((arcadeActiveInputs.action || arcadeDiscreteActionTriggered)) {
+                    arcadeDiscreteActionTriggered = false;
+                    if (flagMode) {
+                        toggleFlag(cursorR, cursorC);
+                    } else {
+                        revealCell(cursorR, cursorC);
+                    }
+                }
+
+                if (!gameOver && !gameWon) {
+                    arcadeAnimFrame = requestAnimationFrame(draw);
+                }
+            }
+
+            arcadeAnimFrame = requestAnimationFrame(draw);
+        }
+
+        // ==========================================
+        // CONNECT FOUR (CYBER DROP 4)
+        // ==========================================
+        function runConnectFourGame(canvas) {
+            const ctx = canvas.getContext('2d');
+            const rows = 6;
+            const cols = 7;
+            let board = Array.from({ length: rows }, () => Array(cols).fill(0));
+            let selectorCol = 3;
+            let turn = 1; // 1 = player, 2 = CPU
+            let vsAi = true;
+            let p1Wins = 0;
+            let cpuWins = 0;
+            let winningDiscs = null;
+            let gameOver = false;
+            let statusMsg = "PLAYER 1 TURN";
+            let aiTimer = null;
+            let moveCooldown = 0;
+
+            function checkWin(b) {
+                // Horizontal
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols - 3; c++) {
+                        const val = b[r][c];
+                        if (val !== 0 && val === b[r][c+1] && val === b[r][c+2] && val === b[r][c+3]) {
+                            return { winner: val, line: [{r, c}, {r, c: c+1}, {r, c: c+2}, {r, c: c+3}] };
+                        }
+                    }
+                }
+                // Vertical
+                for (let r = 0; r < rows - 3; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const val = b[r][c];
+                        if (val !== 0 && val === b[r+1][c] && val === b[r+2][c] && val === b[r+3][c]) {
+                            return { winner: val, line: [{r, c}, {r: r+1, c}, {r: r+2, c}, {r: r+3, c}] };
+                        }
+                    }
+                }
+                // Diagonal Up-Right
+                for (let r = 3; r < rows; r++) {
+                    for (let c = 0; c < cols - 3; c++) {
+                        const val = b[r][c];
+                        if (val !== 0 && val === b[r-1][c+1] && val === b[r-2][c+2] && val === b[r-3][c+3]) {
+                            return { winner: val, line: [{r, c}, {r: r-1, c: c+1}, {r: r-2, c: c+2}, {r: r-3, c: c+3}] };
+                        }
+                    }
+                }
+                // Diagonal Down-Right
+                for (let r = 0; r < rows - 3; r++) {
+                    for (let c = 0; c < cols - 3; c++) {
+                        const val = b[r][c];
+                        if (val !== 0 && val === b[r+1][c+1] && val === b[r+2][c+2] && val === b[r+3][c+3]) {
+                            return { winner: val, line: [{r, c}, {r: r+1, c: c+1}, {r: r+2, c: c+2}, {r: r+3, c: c+3}] };
+                        }
+                    }
+                }
+                if (b[0].every(cell => cell !== 0)) {
+                    return { winner: 0, line: null };
+                }
+                return null;
+            }
+
+            function dropDisc(col) {
+                if (gameOver || col < 0 || col >= cols || board[0][col] !== 0) return;
+                let targetRow = -1;
+                for (let r = rows - 1; r >= 0; r--) {
+                    if (board[r][col] === 0) {
+                        targetRow = r;
+                        break;
+                    }
+                }
+                if (targetRow === -1) return;
+
+                board[targetRow][col] = turn;
+                playArcadeBeep(turn === 1 ? 520 : 660, 420, 0.05);
+
+                const res = checkWin(board);
+                if (res) {
+                    gameOver = true;
+                    if (res.winner === 1) {
+                        p1Wins++;
+                        winningDiscs = res.line;
+                        statusMsg = vsAi ? "YOU WIN 4-IN-A-ROW!" : "PLAYER 1 WINS!";
+                        updateArcadeScoreDisplay(p1Wins * 100);
+                        playArcadeBeep(587, 880, 0.25);
+                    } else if (res.winner === 2) {
+                        cpuWins++;
+                        winningDiscs = res.line;
+                        statusMsg = vsAi ? "CPU WINS 4-IN-A-ROW!" : "PLAYER 2 WINS!";
+                        playArcadeBeep(330, 220, 0.25, 'sawtooth');
+                    } else {
+                        statusMsg = "STALEMATE DRAW!";
+                    }
+                    return;
+                }
+
+                turn = turn === 1 ? 2 : 1;
+                statusMsg = turn === 1 ? "PLAYER 1 TURN" : (vsAi ? "CPU THINKING..." : "PLAYER 2 TURN");
+
+                if (vsAi && turn === 2 && !gameOver) {
+                    aiTimer = setTimeout(cpuPlay, 350);
+                }
+            }
+
+            function cpuPlay() {
+                if (gameOver || turn !== 2) return;
+                for (let c = 0; c < cols; c++) {
+                    if (board[0][c] === 0) {
+                        for (let r = rows - 1; r >= 0; r--) {
+                            if (board[r][c] === 0) {
+                                board[r][c] = 2;
+                                if (checkWin(board)?.winner === 2) {
+                                    board[r][c] = 0;
+                                    dropDisc(c);
+                                    return;
+                                }
+                                board[r][c] = 0;
+                                break;
+                            }
+                        }
+                    }
+                }
+                for (let c = 0; c < cols; c++) {
+                    if (board[0][c] === 0) {
+                        for (let r = rows - 1; r >= 0; r--) {
+                            if (board[r][c] === 0) {
+                                board[r][c] = 1;
+                                if (checkWin(board)?.winner === 1) {
+                                    board[r][c] = 0;
+                                    dropDisc(c);
+                                    return;
+                                }
+                                board[r][c] = 0;
+                                break;
+                            }
+                        }
+                    }
+                }
+                const prefCols = [3, 2, 4, 1, 5, 0, 6];
+                for (const c of prefCols) {
+                    if (board[0][c] === 0) {
+                        dropDisc(c);
+                        return;
+                    }
+                }
+            }
+
+            function resetRound() {
+                board = Array.from({ length: rows }, () => Array(cols).fill(0));
+                winningDiscs = null;
+                gameOver = false;
+                turn = 1;
+                statusMsg = "PLAYER 1 TURN";
+            }
+
+            const onPointerDown = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                const x = (e.clientX - rect.left) * scaleX;
+                const y = (e.clientY - rect.top) * scaleY;
+
+                if (y >= 6 && y <= 28 && x >= 10 && x <= 120) {
+                    vsAi = !vsAi;
+                    p1Wins = 0; cpuWins = 0;
+                    resetRound();
+                    playArcadeBeep(600, 750, 0.08);
+                    return;
+                }
+
+                if (gameOver) {
+                    resetRound();
+                    playArcadeBeep(520, 680, 0.06);
+                    return;
+                }
+
+                if (x >= 18 && x <= 282 && y >= 40 && y <= 275) {
+                    const c = Math.floor((x - 18) / (264 / 7));
+                    if (c >= 0 && c < cols) {
+                        selectorCol = c;
+                        dropDisc(c);
+                    }
+                }
+            };
+
+            canvas.addEventListener('pointerdown', onPointerDown);
+            arcadeCanvasCleanup = () => {
+                canvas.removeEventListener('pointerdown', onPointerDown);
+                if (aiTimer) clearTimeout(aiTimer);
+            };
+
+            function draw() {
+                ctx.fillStyle = '#050718';
+                ctx.fillRect(0, 0, 300, 300);
+
+                ctx.fillStyle = '#101730';
+                ctx.strokeStyle = '#00f0ff';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(10, 6, 110, 22);
+                ctx.fillRect(10, 6, 110, 22);
+                ctx.font = '8px monospace';
+                ctx.fillStyle = vsAi ? '#00f0ff' : '#ffd700';
+                ctx.fillText(vsAi ? '⚡ VS AI [TAP]' : '👥 2P PASS [TAP]', 14, 20);
+
+                ctx.fillStyle = '#9ab7ff';
+                ctx.fillText(`P1:${p1Wins} CPU:${cpuWins}`, 135, 20);
+
+                if (!gameOver) {
+                    const indX = 18 + selectorCol * (264 / 7) + (264 / 7) / 2;
+                    ctx.fillStyle = turn === 1 ? '#00f0ff' : '#ff0077';
+                    ctx.beginPath();
+                    ctx.arc(indX, 36, 9, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                const gx = 18, gy = 48, gw = 264, gh = 224;
+                ctx.fillStyle = '#0a1d4a';
+                ctx.strokeStyle = '#004cff';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(gx, gy, gw, gh);
+                ctx.fillRect(gx, gy, gw, gh);
+
+                const cellW = gw / cols;
+                const cellH = gh / rows;
+
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const cx = gx + c * cellW + cellW / 2;
+                        const cy = gy + r * cellH + cellH / 2;
+                        const val = board[r][c];
+
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+
+                        if (val === 0) {
+                            ctx.fillStyle = '#050a18';
+                            ctx.fill();
+                            ctx.strokeStyle = 'rgba(0, 76, 255, 0.4)';
+                            ctx.lineWidth = 1;
+                            ctx.stroke();
+                        } else {
+                            ctx.fillStyle = val === 1 ? '#00f0ff' : '#ff0077';
+                            ctx.shadowColor = val === 1 ? '#00f0ff' : '#ff0077';
+                            ctx.shadowBlur = 10;
+                            ctx.fill();
+                            ctx.shadowBlur = 0;
+
+                            ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+                            ctx.beginPath();
+                            ctx.arc(cx - 3, cy - 3, 5, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+
+                        if (winningDiscs && winningDiscs.some(d => d.r === r && d.c === c)) {
+                            ctx.strokeStyle = '#ffd700';
+                            ctx.lineWidth = 3;
+                            ctx.beginPath();
+                            ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+                            ctx.stroke();
+                        }
+                    }
+                }
+
+                ctx.fillStyle = gameOver ? '#00ff88' : '#ffffff';
+                ctx.font = '8px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(statusMsg, 150, 288);
+                ctx.textAlign = 'left';
+
+                if (moveCooldown > 0) moveCooldown--;
+                if (moveCooldown === 0 && !gameOver) {
+                    if (arcadeActiveInputs.left && selectorCol > 0) { selectorCol--; moveCooldown = 9; }
+                    else if (arcadeActiveInputs.right && selectorCol < cols - 1) { selectorCol++; moveCooldown = 9; }
+                }
+
+                if ((arcadeActiveInputs.action || arcadeDiscreteActionTriggered || arcadeActiveInputs.down)) {
+                    arcadeDiscreteActionTriggered = false;
+                    if (gameOver) {
+                        resetRound();
+                        playArcadeBeep(520, 680, 0.06);
+                    } else {
+                        dropDisc(selectorCol);
+                    }
+                }
+
+                arcadeAnimFrame = requestAnimationFrame(draw);
+            }
+
+            arcadeAnimFrame = requestAnimationFrame(draw);
+        }
+
+        // ==========================================
+        // RETRO PIXEL MEMORY (MATCHING PAIRS)
+        // ==========================================
+        function runMemoryGame(canvas) {
+            const ctx = canvas.getContext('2d');
+            const icons = ['pacman', 'ghost', 'invader', 'heart', 'star', 'mushroom', 'diamond', 'cherries'];
+            let deck = [...icons, ...icons];
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+
+            let cards = deck.map((icon, idx) => ({
+                id: idx,
+                icon,
+                revealed: false,
+                matched: false
+            }));
+
+            let cursor = 0;
+            let flipped = [];
+            let lock = false;
+            let moves = 0;
+            let matches = 0;
+            let score = 0;
+            let moveCooldown = 0;
+
+            function drawPixelIcon(type, cx, cy) {
+                if (type === 'pacman') {
+                    ctx.fillStyle = '#ffff00';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 13, 0.25 * Math.PI, 1.75 * Math.PI);
+                    ctx.lineTo(cx, cy);
+                    ctx.fill();
+                    ctx.fillStyle = '#00f0ff';
+                    ctx.fillRect(cx + 10, cy - 2, 4, 4);
+                } else if (type === 'ghost') {
+                    ctx.fillStyle = '#ff0033';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy - 3, 11, Math.PI, 0);
+                    ctx.lineTo(cx + 11, cy + 9);
+                    ctx.lineTo(cx + 5, cy + 5);
+                    ctx.lineTo(cx, cy + 9);
+                    ctx.lineTo(cx - 5, cy + 5);
+                    ctx.lineTo(cx - 11, cy + 9);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(cx - 7, cy - 6, 4, 5);
+                    ctx.fillRect(cx + 3, cy - 6, 4, 5);
+                    ctx.fillStyle = '#0000ff';
+                    ctx.fillRect(cx - 5, cy - 5, 2, 3);
+                    ctx.fillRect(cx + 5, cy - 5, 2, 3);
+                } else if (type === 'invader') {
+                    ctx.fillStyle = '#00ff88';
+                    ctx.fillRect(cx - 10, cy - 7, 20, 14);
+                    ctx.fillRect(cx - 6, cy - 11, 4, 4);
+                    ctx.fillRect(cx + 2, cy - 11, 4, 4);
+                    ctx.fillStyle = '#000000';
+                    ctx.fillRect(cx - 6, cy - 4, 4, 4);
+                    ctx.fillRect(cx + 2, cy - 4, 4, 4);
+                    ctx.fillRect(cx - 10, cy + 3, 4, 4);
+                    ctx.fillRect(cx + 6, cy + 3, 4, 4);
+                } else if (type === 'heart') {
+                    ctx.fillStyle = '#ff0077';
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy + 10);
+                    ctx.bezierCurveTo(cx - 14, cy + 2, cx - 14, cy - 10, cx, cy - 4);
+                    ctx.bezierCurveTo(cx + 14, cy - 10, cx + 14, cy + 2, cx, cy + 10);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(cx - 6, cy - 6, 3, 3);
+                } else if (type === 'star') {
+                    ctx.fillStyle = '#ffd700';
+                    ctx.beginPath();
+                    for (let i = 0; i < 5; i++) {
+                        ctx.lineTo(Math.cos((18 + i * 72) * 0.01745) * 14 + cx,
+                                   -Math.sin((18 + i * 72) * 0.01745) * 14 + cy);
+                        ctx.lineTo(Math.cos((54 + i * 72) * 0.01745) * 6 + cx,
+                                   -Math.sin((54 + i * 72) * 0.01745) * 6 + cy);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (type === 'mushroom') {
+                    ctx.fillStyle = '#ff2200';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy - 2, 13, Math.PI, 0);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(cx - 4, cy - 10, 8, 5);
+                    ctx.fillRect(cx - 10, cy - 4, 4, 4);
+                    ctx.fillRect(cx + 6, cy - 4, 4, 4);
+                    ctx.fillStyle = '#ffddaa';
+                    ctx.fillRect(cx - 6, cy - 2, 12, 12);
+                } else if (type === 'diamond') {
+                    ctx.fillStyle = '#00f0ff';
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy - 12);
+                    ctx.lineTo(cx + 12, cy);
+                    ctx.lineTo(cx, cy + 12);
+                    ctx.lineTo(cx - 12, cy);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy - 12);
+                    ctx.lineTo(cx + 4, cy - 2);
+                    ctx.lineTo(cx, cy);
+                    ctx.lineTo(cx - 4, cy - 2);
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (type === 'cherries') {
+                    ctx.fillStyle = '#ff0033';
+                    ctx.beginPath();
+                    ctx.arc(cx - 6, cy + 4, 7, 0, Math.PI * 2);
+                    ctx.arc(cx + 6, cy + 6, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#00ff44';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 6, cy + 2);
+                    ctx.quadraticCurveTo(cx - 2, cy - 10, cx + 4, cy - 10);
+                    ctx.moveTo(cx + 6, cy + 4);
+                    ctx.quadraticCurveTo(cx + 4, cy - 10, cx + 4, cy - 10);
+                    ctx.stroke();
+                }
+            }
+
+            function selectCard(idx) {
+                if (lock || idx < 0 || idx >= 16) return;
+                const card = cards[idx];
+                if (card.revealed || card.matched) return;
+
+                card.revealed = true;
+                flipped.push(card);
+                playArcadeBeep(520, 680, 0.05);
+
+                if (flipped.length === 2) {
+                    moves++;
+                    lock = true;
+                    if (flipped[0].icon === flipped[1].icon) {
+                        flipped[0].matched = true;
+                        flipped[1].matched = true;
+                        matches++;
+                        score += 150;
+                        updateArcadeScoreDisplay(score);
+                        playArcadeBeep(587, 880, 0.18);
+                        flipped = [];
+                        lock = false;
+
+                        if (matches === 8) {
+                            playArcadeBeep(659, 1318, 0.4);
+                            showArcadeOverlay(`ALL PAIRS MATCHED! MOVES: ${moves} SCORE: ${score}`);
+                        }
+                    } else {
+                        setTimeout(() => {
+                            flipped[0].revealed = false;
+                            flipped[1].revealed = false;
+                            flipped = [];
+                            lock = false;
+                        }, 750);
+                    }
+                }
+            }
+
+            const onPointerDown = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                const x = (e.clientX - rect.left) * scaleX;
+                const y = (e.clientY - rect.top) * scaleY;
+
+                if (x >= 20 && x <= 280 && y >= 35 && y <= 285) {
+                    const c = Math.floor((x - 20) / 65);
+                    const r = Math.floor((y - 35) / 63);
+                    if (c >= 0 && c < 4 && r >= 0 && r < 4) {
+                        const idx = r * 4 + c;
+                        cursor = idx;
+                        selectCard(idx);
+                    }
+                }
+            };
+
+            canvas.addEventListener('pointerdown', onPointerDown);
+            arcadeCanvasCleanup = () => {
+                canvas.removeEventListener('pointerdown', onPointerDown);
+            };
+
+            function draw() {
+                ctx.fillStyle = '#060714';
+                ctx.fillRect(0, 0, 300, 300);
+
+                ctx.fillStyle = '#9ab7ff';
+                ctx.font = '9px monospace';
+                ctx.fillText(`PAIRS: ${matches}/8  MOVES: ${moves}`, 16, 22);
+                ctx.fillStyle = '#ffd700';
+                ctx.fillText(`SCORE: ${score}`, 190, 22);
+
+                for (let r = 0; r < 4; r++) {
+                    for (let c = 0; c < 4; c++) {
+                        const idx = r * 4 + c;
+                        const card = cards[idx];
+                        const cx = 20 + c * 65;
+                        const cy = 35 + r * 63;
+                        const w = 58, h = 56;
+
+                        if (card.revealed || card.matched) {
+                            ctx.fillStyle = '#0a0d1f';
+                            ctx.strokeStyle = card.matched ? '#00ff88' : '#00f0ff';
+                            ctx.lineWidth = 2;
+                            ctx.fillRect(cx, cy, w, h);
+                            ctx.strokeRect(cx, cy, w, h);
+                            drawPixelIcon(card.icon, cx + w / 2, cy + h / 2);
+                        } else {
+                            ctx.fillStyle = '#111833';
+                            ctx.strokeStyle = '#004cff';
+                            ctx.lineWidth = 1;
+                            ctx.fillRect(cx, cy, w, h);
+                            ctx.strokeRect(cx, cy, w, h);
+
+                            ctx.fillStyle = '#00f0ff';
+                            ctx.font = '16px monospace';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText('?', cx + w / 2, cy + h / 2);
+                            ctx.textAlign = 'left';
+                            ctx.textBaseline = 'alphabetic';
+                        }
+
+                        if (idx === cursor) {
+                            ctx.strokeStyle = '#ffd700';
+                            ctx.lineWidth = 2;
+                            ctx.strokeRect(cx - 2, cy - 2, w + 4, h + 4);
+                        }
+                    }
+                }
+
+                if (moveCooldown > 0) moveCooldown--;
+                if (moveCooldown === 0) {
+                    if (arcadeActiveInputs.left && (cursor % 4) > 0) { cursor--; moveCooldown = 9; }
+                    else if (arcadeActiveInputs.right && (cursor % 4) < 3) { cursor++; moveCooldown = 9; }
+                    else if (arcadeActiveInputs.up && cursor >= 4) { cursor -= 4; moveCooldown = 9; }
+                    else if (arcadeActiveInputs.down && cursor <= 11) { cursor += 4; moveCooldown = 9; }
+                }
+
+                if ((arcadeActiveInputs.action || arcadeDiscreteActionTriggered)) {
+                    arcadeDiscreteActionTriggered = false;
+                    selectCard(cursor);
+                }
+
+                arcadeAnimFrame = requestAnimationFrame(draw);
+            }
+
+            arcadeAnimFrame = requestAnimationFrame(draw);
         }
 
         function renderPage(pageName, updateHistory = true) {

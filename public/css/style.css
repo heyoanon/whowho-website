@@ -2532,11 +2532,33 @@ h3 {
     display: flex;
     gap: 6px;
     width: 100%;
-    justify-content: center;
-    flex-wrap: wrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 2px 6px 2px;
+    flex-wrap: nowrap;
+    scrollbar-width: thin;
+    scrollbar-color: #00f0ff rgba(0, 0, 0, 0.4);
+    -webkit-overflow-scrolling: touch;
+}
+
+.arcade-game-tabs::-webkit-scrollbar {
+    height: 4px;
+}
+
+.arcade-game-tabs::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 2px;
+}
+
+.arcade-game-tabs::-webkit-scrollbar-thumb {
+    background: #00f0ff;
+    border-radius: 2px;
+    box-shadow: 0 0 6px #00f0ff;
 }
 
 .arcade-tab-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
     font-family: inherit;
     font-size: 9px;
     padding: 6px 10px;
