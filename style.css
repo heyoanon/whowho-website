@@ -207,6 +207,11 @@ body.menu-locked .right-half {
     overflow: hidden;
 }
 
+.profile-menu-panel h2,
+.who-i-ult-menu-panel h2 {
+    margin: 0;
+}
+
 .profile-menu-panel > .sub-menu,
 .who-i-ult-menu-panel > .sub-menu {
     flex: 1;
