@@ -24,6 +24,52 @@ body {
     overflow-y: auto;
 }
 
+/* --- Locked Responsive Main Menu Layout --- */
+body.menu-locked {
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden !important;
+}
+
+body.menu-locked .split-container {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden !important;
+}
+
+body.menu-locked .left-half {
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+}
+
+body.menu-locked .right-half {
+    overflow: hidden !important;
+    height: auto;
+    min-height: 0;
+    max-height: calc(100dvh - clamp(16px, 4vh, 60px));
+    align-self: center;
+    justify-content: center;
+    padding: clamp(12px, 2.5vh, 26px) clamp(14px, 2vw, 24px);
+    margin: auto;
+}
+
+/* Automatic modern CSS :has() lock for main and sub menus */
+.right-half:has(.menu-panel),
+.right-half:has(.profile-menu-panel),
+.right-half:has(.who-i-ult-menu-panel) {
+    overflow: hidden !important;
+    height: auto;
+    min-height: 0;
+    max-height: calc(100dvh - clamp(16px, 4vh, 60px));
+    justify-content: center;
+}
+
 .left-half,
 .right-half {
     width: 50%;
@@ -75,19 +121,21 @@ body {
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: clamp(6px, min(1.8vh, 1.4vw), 18px);
     align-items: flex-start;
     text-align: left;
-    min-height: 100%;
+    height: auto;
+    max-height: 100%;
     justify-content: center;
     position: relative;
+    overflow: hidden;
 }
 
 .sub-menu {
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: clamp(6px, min(1.8vh, 1.4vw), 18px);
     margin-top: 6px;
     padding-left: 2px;
     align-items: flex-start;
@@ -98,12 +146,18 @@ body {
     align-self: flex-start;
     text-align: left;
     white-space: nowrap;
+    font-size: clamp(12px, min(1.65vw, 2.5vh), 26px);
+    line-height: clamp(1.2, 2vh, 1.75);
+    padding: clamp(1px, 0.3vh, 5px) 0;
+    letter-spacing: clamp(0.5px, 0.12vw, 1.5px);
 }
 
 .menu-panel h1 {
     align-self: center;
-    margin-left: 0;
+    margin: 0 0 clamp(4px, 1.5vh, 16px) 0;
     text-align: center;
+    font-size: clamp(20px, min(3.2vw, 4.2vh), 42px);
+    letter-spacing: clamp(1px, 0.2vw, 3px);
 }
 
 .profile-menu-panel,
@@ -112,6 +166,8 @@ body {
     display: flex;
     flex-direction: column;
     height: 100%;
+    max-height: 100%;
+    overflow: hidden;
 }
 
 .profile-menu-panel > .sub-menu,
@@ -121,8 +177,10 @@ body {
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
-    gap: 18px;
+    gap: clamp(6px, min(1.8vh, 1.4vw), 18px);
     margin: 0;
+    overflow: hidden;
+}
 }
 
 .panel-content-only {
@@ -2830,6 +2888,34 @@ h3 {
         justify-content: flex-start;
     }
 
+    body.menu-locked {
+        height: 100vh;
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden !important;
+    }
+
+    body.menu-locked .split-container {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden !important;
+        padding: clamp(8px, 2vh, 18px) clamp(10px, 2.5vw, 20px);
+    }
+
+    body.menu-locked .right-half,
+    .right-half:has(.menu-panel),
+    .right-half:has(.profile-menu-panel),
+    .right-half:has(.who-i-ult-menu-panel) {
+        max-height: calc(100dvh - clamp(16px, 3vh, 32px));
+        height: auto;
+        min-height: 0;
+        overflow: hidden !important;
+        margin: auto;
+        justify-content: center;
+    }
+
     .menu-panel {
         width: 100%;
         min-height: 100%;
@@ -2839,14 +2925,20 @@ h3 {
         justify-content: center;
         align-items: flex-start;
         text-align: left;
-        gap: clamp(12px, 2.2vh, 18px);
-        padding: 10px 4px;
+        gap: clamp(8px, 2vh, 16px);
+        padding: clamp(4px, 1.2vh, 10px) 4px;
         box-sizing: border-box;
+        overflow: hidden;
+    }
+
+    body.menu-locked .menu-panel h1 {
+        font-size: clamp(20px, min(6vw, 4vh), 32px);
+        margin-bottom: clamp(6px, 1.5vh, 14px);
     }
 
     .menu-item {
-        font-size: clamp(16px, 2.5vw, 22px);
-        line-height: 1.8;
+        font-size: clamp(13px, min(3.8vw, 2.4vh), 20px);
+        line-height: clamp(1.25, 2vh, 1.6);
     }
 }
 
@@ -2913,6 +3005,34 @@ h3 {
         justify-content: flex-start;
     }
 
+    body.menu-locked {
+        height: 100vh;
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden !important;
+    }
+
+    body.menu-locked .split-container {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden !important;
+        padding: clamp(6px, 1.5vh, 14px) clamp(8px, 2vw, 14px);
+    }
+
+    body.menu-locked .right-half,
+    .right-half:has(.menu-panel),
+    .right-half:has(.profile-menu-panel),
+    .right-half:has(.who-i-ult-menu-panel) {
+        max-height: calc(100dvh - clamp(12px, 2vh, 20px));
+        height: auto;
+        min-height: 0;
+        overflow: hidden !important;
+        margin: auto;
+        justify-content: center;
+    }
+
     .menu-panel {
         width: 100%;
         min-height: 100%;
@@ -2922,9 +3042,20 @@ h3 {
         justify-content: center;
         align-items: flex-start;
         text-align: left;
-        gap: 14px;
-        padding: 10px 4px;
+        gap: clamp(6px, 1.6vh, 12px);
+        padding: clamp(3px, 0.8vh, 8px) 2px;
         box-sizing: border-box;
+        overflow: hidden;
+    }
+
+    body.menu-locked .menu-panel h1 {
+        font-size: clamp(16px, min(6.5vw, 3.8vh), 26px);
+        margin-bottom: clamp(4px, 1.2vh, 10px);
+    }
+
+    body.menu-locked .menu-item {
+        font-size: clamp(11px, min(4.2vw, 2.3vh), 16px);
+        line-height: clamp(1.2, 1.9vh, 1.5);
     }
 
     .panel-content-only {
@@ -3547,6 +3678,33 @@ h3 {
 
 /* Short Viewport Heights (laptops, split screen, landscape) */
 @media (max-height: 720px) {
+    body.menu-locked .right-half,
+    .right-half:has(.menu-panel),
+    .right-half:has(.profile-menu-panel),
+    .right-half:has(.who-i-ult-menu-panel) {
+        margin: auto;
+        padding: clamp(8px, 1.6vh, 14px) clamp(10px, 1.8vw, 18px);
+        max-height: calc(100dvh - 12px);
+        overflow: hidden !important;
+        justify-content: center;
+    }
+
+    body.menu-locked .menu-panel {
+        gap: clamp(4px, 1.4vh, 10px);
+        overflow: hidden;
+    }
+
+    body.menu-locked .menu-panel h1 {
+        margin-bottom: clamp(3px, 1vh, 8px);
+        font-size: clamp(15px, 3.4vh, 22px);
+    }
+
+    body.menu-locked .menu-item {
+        font-size: clamp(10px, 2.2vh, 16px);
+        line-height: 1.35;
+        padding: 1px 0;
+    }
+
     .right-half {
         margin: clamp(6px, 1.5vh, 12px) auto;
         padding: 14px 18px;
@@ -3582,6 +3740,49 @@ h3 {
 @media (max-height: 520px) {
     body {
         overflow-y: auto;
+    }
+
+    body.menu-locked {
+        overflow: hidden !important;
+        height: 100vh;
+        height: 100dvh;
+    }
+
+    body.menu-locked .split-container {
+        padding: 4px 6px;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 100dvh;
+        overflow: hidden !important;
+    }
+
+    body.menu-locked .right-half,
+    .right-half:has(.menu-panel),
+    .right-half:has(.profile-menu-panel),
+    .right-half:has(.who-i-ult-menu-panel) {
+        padding: 6px 10px;
+        margin: auto;
+        height: auto;
+        max-height: calc(100dvh - 6px);
+        min-height: 0;
+        overflow: hidden !important;
+        justify-content: center;
+    }
+
+    body.menu-locked .menu-panel h1 {
+        font-size: clamp(13px, 3vh, 16px);
+        margin-bottom: 3px;
+    }
+
+    body.menu-locked .menu-panel {
+        gap: clamp(3px, 1vh, 6px);
+        overflow: hidden;
+    }
+
+    body.menu-locked .menu-item {
+        font-size: clamp(9px, 2vh, 12px);
+        line-height: 1.15;
+        padding: 0;
     }
 
     .split-container {

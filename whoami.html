@@ -15,8 +15,8 @@
     <link rel="stylesheet" href="css/style.css?v=2.6">
 </head>
 
-<body>
-    <div class="split-container">
+<body class="menu-locked">
+    <div class="split-container menu-locked">
         <div class="left-half">
             <img src="pacman-pac.gif" alt="Whoami Image" class="whoami-image" onerror="this.onerror=null; if (this.src.indexOf('/pacman-pac.gif') === -1) { this.src='/pacman-pac.gif'; }">
         </div>
@@ -1909,11 +1909,27 @@
             }
         }
 
+        function setMenuLocked(isLocked) {
+            if (isLocked) {
+                document.body.classList.add('menu-locked');
+                if (rightPanel) rightPanel.classList.add('menu-locked');
+                const splitCont = document.querySelector('.split-container');
+                if (splitCont) splitCont.classList.add('menu-locked');
+            } else {
+                document.body.classList.remove('menu-locked');
+                if (rightPanel) rightPanel.classList.remove('menu-locked');
+                const splitCont = document.querySelector('.split-container');
+                if (splitCont) splitCont.classList.remove('menu-locked');
+            }
+        }
+        window.setMenuLocked = setMenuLocked;
+
         function renderMainMenu(updateHistory = true) {
             stopLanyardRefresh();
             stopArcadeGame();
             editingSection = null;
             isEditingSideQuests = false;
+            setMenuLocked(true);
             if (updateHistory) {
                 if (window.location.hash !== '' && window.location.hash !== '#menu') {
                     history.pushState({ screen: 'menu', depth: 0 }, '', '#menu');
@@ -6428,6 +6444,7 @@
             if (updateHistory) {
                 history.pushState({ screen: 'page', page: pageName, depth: 1 }, '', `#${pageName}`);
             }
+            setMenuLocked(pageName === 'profile');
 
             if (pageName === 'profile') {
                 rightPanel.innerHTML = `
@@ -6567,6 +6584,7 @@
             if (updateHistory) {
                 history.pushState({ screen: 'detail', detail: pageName, depth: 2 }, '', `#${pageName}`);
             }
+            setMenuLocked(pageName === 'whoIUlt');
 
             if (pageName === 'whoIUlt') {
                 rightPanel.innerHTML = `
