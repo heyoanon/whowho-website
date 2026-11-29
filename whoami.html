@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="menu-locked">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -21,7 +21,7 @@
             <img src="pacman-pac.gif" alt="Whoami Image" class="whoami-image" onerror="this.onerror=null; if (this.src.indexOf('/pacman-pac.gif') === -1) { this.src='/pacman-pac.gif'; }">
         </div>
 
-        <div class="right-half" id="right-panel">
+        <div class="right-half menu-locked" id="right-panel">
             <div class="menu-panel">
                 <h1>WHOAMI</h1>
                 <button class="menu-item" data-page="profile">PROFILE</button>
@@ -1911,11 +1911,13 @@
 
         function setMenuLocked(isLocked) {
             if (isLocked) {
+                document.documentElement.classList.add('menu-locked');
                 document.body.classList.add('menu-locked');
                 if (rightPanel) rightPanel.classList.add('menu-locked');
                 const splitCont = document.querySelector('.split-container');
                 if (splitCont) splitCont.classList.add('menu-locked');
             } else {
+                document.documentElement.classList.remove('menu-locked');
                 document.body.classList.remove('menu-locked');
                 if (rightPanel) rightPanel.classList.remove('menu-locked');
                 const splitCont = document.querySelector('.split-container');
