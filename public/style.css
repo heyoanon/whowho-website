@@ -241,7 +241,18 @@ body.menu-locked .right-half {
 .top-row {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: clamp(12px, 1.8vw, 18px);
+    width: 100%;
+}
+
+.top-row h2 {
+    margin: 0;
+    font-size: clamp(20px, min(3.5vw, 4vh), 32px);
+    color: #004cff;
+    letter-spacing: clamp(1px, 0.2vw, 2px);
+    line-height: 1;
+    display: flex;
+    align-items: center;
 }
 
 .back-button {
@@ -254,6 +265,11 @@ body.menu-locked .right-half {
     font-size: 20px;
     cursor: pointer;
     box-shadow: 0 0 8px #004cff;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
 }
 
 .back-button:hover {
