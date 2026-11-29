@@ -1910,19 +1910,18 @@
         }
 
         function setMenuLocked(isLocked) {
+            // Document, body, and split-container ALWAYS maintain locked viewport layout everywhere
+            document.documentElement.classList.add('menu-locked');
+            document.body.classList.add('menu-locked');
+            const splitCont = document.querySelector('.split-container');
+            if (splitCont) splitCont.classList.add('menu-locked');
+
             if (isLocked) {
-                document.documentElement.classList.add('menu-locked');
-                document.body.classList.add('menu-locked');
                 if (rightPanel) rightPanel.classList.add('menu-locked');
-                const splitCont = document.querySelector('.split-container');
-                if (splitCont) splitCont.classList.add('menu-locked');
             } else {
-                document.documentElement.classList.remove('menu-locked');
-                document.body.classList.remove('menu-locked');
                 if (rightPanel) rightPanel.classList.remove('menu-locked');
-                const splitCont = document.querySelector('.split-container');
-                if (splitCont) splitCont.classList.remove('menu-locked');
             }
+            if (rightPanel) rightPanel.scrollTop = 0;
         }
         window.setMenuLocked = setMenuLocked;
 

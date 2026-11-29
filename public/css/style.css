@@ -4,11 +4,19 @@
 
 body {
     margin: 0;
+    padding: 0;
     min-height: 100vh;
     min-height: 100dvh;
-    height: 100%;
-    overflow-x: hidden;
-    overflow-y: auto;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+    touch-action: manipulation;
+    position: fixed;
+    width: 100%;
+    top: 0;
+    left: 0;
     background-color: #000000;
     color: #ffffff;
     font-family: 'Press Start 2P', monospace;
@@ -18,10 +26,13 @@ body {
 .split-container {
     display: flex;
     width: 100%;
-    min-height: 100vh;
-    min-height: 100dvh;
-    overflow-x: hidden;
-    overflow-y: auto;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+    box-sizing: border-box;
+    padding: clamp(8px, 2vh, 20px) clamp(10px, 2.5vw, 24px);
 }
 
 /* --- Locked Responsive Main Menu Layout --- */
@@ -112,10 +123,10 @@ body.menu-locked .right-half {
 
 .right-half {
     background-color: #000000;
-    padding: clamp(18px, 2.8vh, 32px) clamp(20px, 2.5vw, 32px);
-    height: calc(100dvh - clamp(24px, 5vh, 64px));
-    max-height: calc(100dvh - clamp(20px, 4vh, 50px));
-    min-height: min(520px, calc(100dvh - 30px));
+    padding: clamp(16px, 2.5vh, 28px) clamp(20px, 2.5vw, 36px);
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
     flex-direction: column;
     align-items: flex-start;
     justify-content: flex-start;
@@ -126,12 +137,14 @@ body.menu-locked .right-half {
     background: rgba(0, 0, 0, 0.75);
     backdrop-filter: blur(4px);
     flex: 0 1 auto;
-    width: calc(100% - clamp(24px, 4vw, 56px));
-    max-width: min(700px, calc(50vw - 32px));
+    width: calc(100% - clamp(20px, 3.5vw, 48px));
+    max-width: min(720px, calc(50vw - 32px));
     min-width: 0;
     align-self: center;
     overflow-y: auto;
     overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
     scrollbar-color: #004cff #000000;
     box-sizing: border-box;
@@ -2867,10 +2880,16 @@ h3 {
 /* Tablet & Medium Window Breakpoint (<= 1024px) */
 @media (max-width: 1024px) {
     body {
-        height: auto;
-        min-height: 100dvh;
-        overflow-x: hidden;
-        overflow-y: auto;
+        position: fixed;
+        width: 100%;
+        top: 0;
+        left: 0;
+        height: 100vh !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        overflow: hidden !important;
+        overscroll-behavior: none !important;
+        touch-action: manipulation;
         background-image: linear-gradient(rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.82)), url('../pacman-pac.gif'), url('/pacman-pac.gif');
         background-position: center;
         background-repeat: no-repeat;
@@ -2879,14 +2898,17 @@ h3 {
     }
 
     .split-container {
-        min-height: 100dvh;
-        height: auto;
+        height: 100vh !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        min-height: 100dvh !important;
+        overflow: hidden !important;
+        overscroll-behavior: none !important;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: clamp(14px, 3vh, 28px) clamp(12px, 3vw, 24px);
+        padding: clamp(8px, 1.8vh, 18px) clamp(10px, 2.5vw, 20px);
         box-sizing: border-box;
-        overflow: visible;
         background: transparent;
     }
 
@@ -2909,10 +2931,10 @@ h3 {
     .right-half {
         width: 100%;
         max-width: min(640px, 94vw);
-        min-height: calc(100dvh - clamp(20px, 4vh, 40px));
-        height: calc(100dvh - clamp(20px, 4vh, 40px));
-        max-height: calc(100dvh - clamp(16px, 3vh, 32px));
-        margin: 0 auto;
+        height: 100%;
+        min-height: 0;
+        max-height: 100%;
+        margin: auto;
         padding: clamp(16px, 2.6vh, 26px) clamp(18px, 2.5vw, 26px);
         border: 2px solid #004cff;
         box-shadow: 0 0 12px #004cff, 0 0 24px rgba(0, 76, 255, 0.35), inset 0 0 10px rgba(0, 76, 255, 0.2);
@@ -2923,6 +2945,7 @@ h3 {
         overflow-y: auto;
         overflow-x: hidden;
         -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
         box-sizing: border-box;
         display: flex;
         flex-direction: column;
@@ -2994,10 +3017,16 @@ h3 {
 
 @media (max-width: 700px) {
     body {
-        height: auto;
-        min-height: 100dvh;
-        overflow-x: hidden;
-        overflow-y: auto;
+        position: fixed;
+        width: 100%;
+        top: 0;
+        left: 0;
+        height: 100vh !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        overflow: hidden !important;
+        overscroll-behavior: none !important;
+        touch-action: manipulation;
         background-image: linear-gradient(rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.78)), url('../pacman-pac.gif'), url('/pacman-pac.gif');
         background-position: center;
         background-repeat: no-repeat;
@@ -3006,14 +3035,17 @@ h3 {
     }
 
     .split-container {
-        min-height: 100dvh;
-        height: auto;
+        height: 100vh !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        min-height: 100dvh !important;
+        overflow: hidden !important;
+        overscroll-behavior: none !important;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: 12px 10px;
+        padding: clamp(6px, 1.4vh, 12px) clamp(8px, 2vw, 14px);
         box-sizing: border-box;
-        overflow: visible;
         background: transparent;
     }
 
@@ -3036,10 +3068,10 @@ h3 {
     .right-half {
         width: 100%;
         max-width: min(560px, calc(100vw - 16px));
-        min-height: calc(100dvh - clamp(14px, 2.5vh, 24px));
-        height: calc(100dvh - clamp(14px, 2.5vh, 24px));
-        max-height: calc(100dvh - clamp(12px, 2vh, 20px));
-        margin: 0 auto;
+        height: 100%;
+        min-height: 0;
+        max-height: 100%;
+        margin: auto;
         padding: clamp(14px, 3vh, 22px) clamp(12px, 3vw, 18px);
         border: 2px solid #004cff;
         box-shadow: 0 0 10px #004cff, 0 0 20px rgba(0, 76, 255, 0.35), inset 0 0 10px rgba(0, 76, 255, 0.2);
@@ -3050,6 +3082,7 @@ h3 {
         overflow-y: auto;
         overflow-x: hidden;
         -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
         box-sizing: border-box;
         display: flex;
         flex-direction: column;
@@ -3807,7 +3840,14 @@ h3 {
 /* Very Short Viewport Heights (Mobile landscape <= 520px) */
 @media (max-height: 520px) {
     body {
-        overflow-y: auto;
+        position: fixed;
+        width: 100%;
+        top: 0;
+        left: 0;
+        overflow: hidden !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
     }
 
     body.menu-locked {
