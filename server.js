@@ -518,11 +518,11 @@ async function saveNowPlaying(trackData) {
     }
   }
 
-  // Prune expired streams from memory
+  // Prune expired streams from memory (Desktop expires in 12s if PC is turned off; mobile/tablet in 25s)
   for (const [key, stream] of memoryStreams.entries()) {
     const age = now - (stream.updatedAtMs || 0);
-    const dur = stream.durationMs || (5 * 60 * 1000);
-    if (age > Math.max(dur + 120000, 8 * 60 * 1000)) {
+    const maxValidAgeMs = stream.deviceType === 'desktop' ? 12000 : 25000;
+    if (age > maxValidAgeMs) {
       memoryStreams.delete(key);
     }
   }
@@ -656,12 +656,11 @@ async function getStoredNowPlayingStreams() {
     }
   }
 
-  // Merge in-memory active streams
+  // Merge in-memory active streams (fast 12s expiry for desktop so turning PC off switches instantly to mobile/cloud)
   for (const [key, stream] of memoryStreams.entries()) {
     if (stream.isPlaying && stream.title) {
       const ageMs = now - (stream.updatedAtMs || 0);
-      const durationMs = stream.durationMs || (5 * 60 * 1000);
-      const maxValidAgeMs = Math.max(durationMs + 120000, 8 * 60 * 1000);
+      const maxValidAgeMs = stream.deviceType === 'desktop' ? 12000 : 25000;
       if (ageMs < maxValidAgeMs) {
         const k = `${stream.source}::${stream.title}::${stream.device}`;
         if (!seenKeys.has(k)) {
@@ -691,8 +690,7 @@ async function getStoredNowPlaying() {
       if (res && res.rows && res.rows.length > 0) {
         const row = res.rows[0];
         const ageMs = Date.now() - new Date(row.updated_at).getTime();
-        const durationMs = row.duration_ms || (5 * 60 * 1000);
-        const maxValidAgeMs = Math.max(durationMs + 120000, 8 * 60 * 1000);
+        const maxValidAgeMs = row.device_type === 'desktop' ? 12000 : 25000;
         if (row.is_playing && ageMs < maxValidAgeMs) {
           return {
             isPlaying: true,
@@ -717,8 +715,7 @@ async function getStoredNowPlaying() {
 
   if (memoryNowPlaying && memoryNowPlaying.isPlaying) {
     const ageMs = Date.now() - (memoryNowPlaying.updatedAtMs || 0);
-    const durationMs = memoryNowPlaying.durationMs || (5 * 60 * 1000);
-    const maxValidAgeMs = Math.max(durationMs + 120000, 8 * 60 * 1000);
+    const maxValidAgeMs = memoryNowPlaying.deviceType === 'desktop' ? 12000 : 25000;
     if (ageMs < maxValidAgeMs) {
       return memoryNowPlaying;
     }

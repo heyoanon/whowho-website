@@ -223,6 +223,7 @@
         let latestLanyardPresence = null;
         let latestDirectTrack = null;
         let latestDirectTracks = [];
+        let latestLastFmTrack = null;
 
         let currentRandomGame = null;
         let isRollingGame = false;
@@ -1312,11 +1313,20 @@
                                         </div>
                                     </div>
                                     <div class="profile-form-group" style="margin-top: 14px;">
-                                        <label class="profile-form-label">LAST.FM USERNAME (24/7 AUTO-SCROBBLE)</label>
+                                        <label class="profile-form-label">LAST.FM USERNAME (24/7 CLOUD SYNC WHEN PC IS OFF)</label>
+                                        <p style="font-size:9px; color:#8ab4f8; margin-bottom:6px;">Tracks what is playing in real-time from your Phone, Tablet, Car or Smart Speaker even when your PC is powered off!</p>
                                         <div style="display:flex; gap:8px;">
                                             <input class="profile-input-field" id="loop-lastfm-user" value="${escapeHtml(currentProfileData.lastfmUser || '')}" placeholder="e.g. your_lastfm_user" autocomplete="off">
                                             <button type="button" class="btn-save-profile" style="font-size:10px; padding:6px 12px;" onclick="saveLastFmUserFromLoop()">SAVE</button>
                                         </div>
+                                    </div>
+                                    <div class="streaming-sync-box" style="margin-top: 14px; background: rgba(0, 255, 204, 0.04); border-color: rgba(0, 255, 204, 0.3);">
+                                        <div class="streaming-sync-title" style="color: #00ffcc;">⚡ REAL-TIME 24/7 SYNC (NO TERMINAL / PC OFF)</div>
+                                        <ul style="font-size:9px; color:#c7d8ff; line-height:1.8; padding-left:16px; margin:6px 0 0 0;">
+                                            <li><strong>Spotify on Mobile / Tablet / Car:</strong> Link Spotify to your Discord profile (<em>User Settings &gt; Connections &gt; Spotify</em>). Songs played from any device sync cloud-to-cloud 24/7 even when your PC is off!</li>
+                                            <li><strong>Zero-Terminal Windows Sync:</strong> Double-click <code style="color:#00ffcc;">scripts/install-startup.vbs</code>. It starts silently on Windows boot with <em>zero PowerShell or Command Prompt windows ever needed</em>.</li>
+                                            <li><strong>Mobile Webhook:</strong> Send an HTTP POST to <code style="color:#00ffcc;">/api/now-playing</code> via iOS Shortcuts or Android Tasker to broadcast directly from your phone.</li>
+                                        </ul>
                                     </div>
                                 </div>
                             </details>
@@ -2147,11 +2157,17 @@
                     }
                 };
 
-                const lastFmParam = currentProfileData.lastfmUser ? `&lastfm=${encodeURIComponent(currentProfileData.lastfmUser)}` : '';
-                const [lanyardData, directData] = await Promise.all([
+                const lastFmUser = (currentProfileData.lastfmUser || '').trim();
+                const lastFmParam = lastFmUser ? `&lastfm=${encodeURIComponent(lastFmUser)}` : '';
+                const reqs = [
                     fetchWithTimeout(`https://api.lanyard.rest/v1/users/${DISCORD_USER_ID}?_t=${Date.now()}`, 2500),
                     fetchWithTimeout(`/api/now-playing?_t=${Date.now()}${lastFmParam}`, 2500)
-                ]);
+                ];
+                if (lastFmUser) {
+                    reqs.push(fetchWithTimeout(`https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${encodeURIComponent(lastFmUser)}&api_key=4a9f2c38cb805c560f8d05b83f2f811b&format=json&limit=1`, 2500));
+                }
+
+                const [lanyardData, directData, lfmData] = await Promise.all(reqs);
 
                 if (lanyardData && lanyardData.success && lanyardData.data) {
                     latestLanyardPresence = lanyardData.data;
@@ -2167,6 +2183,29 @@
                         : (latestDirectTrack ? [latestDirectTrack] : []);
                     if (directData.onRepeat && (!currentProfileData.onRepeat || !currentProfileData.onRepeat.title)) {
                         currentProfileData.onRepeat = directData.onRepeat;
+                    }
+                }
+                if (lfmData && lfmData.recenttracks && lfmData.recenttracks.track) {
+                    const rawTrk = Array.isArray(lfmData.recenttracks.track) ? lfmData.recenttracks.track[0] : lfmData.recenttracks.track;
+                    if (rawTrk && rawTrk['@attr'] && rawTrk['@attr'].nowplaying === 'true') {
+                        const lTitle = (rawTrk.name || '').trim();
+                        const lArtist = (rawTrk.artist?.['#text'] || rawTrk.artist || '').trim();
+                        const lAlbum = (rawTrk.album?.['#text'] || '').trim();
+                        const imgs = rawTrk.image || [];
+                        const lArt = (imgs.find(i => i.size === 'extralarge') || imgs.find(i => i.size === 'large') || imgs[imgs.length - 1] || {})['#text'] || '';
+                        latestLastFmTrack = {
+                            source: 'Music',
+                            title: lTitle,
+                            artist: lArtist,
+                            album: lAlbum,
+                            artworkUrl: lArt,
+                            url: rawTrk.url || `https://open.spotify.com/search/${encodeURIComponent(`${lTitle} ${lArtist}`)}`,
+                            device: 'Mobile / Cloud • Last.fm',
+                            deviceType: 'mobile',
+                            provider: 'lastfm'
+                        };
+                    } else {
+                        latestLastFmTrack = null;
                     }
                 }
 
@@ -3316,14 +3355,17 @@
             const tracks = [];
 
             // Determine default Discord active device
-            let discordDevice = 'Desktop PC (Discord)';
-            let discordDeviceType = 'desktop';
+            let discordDevice = 'Mobile / Cloud • Spotify';
+            let discordDeviceType = 'mobile';
             if (latestLanyardPresence) {
-                if (latestLanyardPresence.active_on_discord_mobile) {
-                    discordDevice = 'Mobile Phone (Discord)';
+                if (latestLanyardPresence.active_on_discord_desktop) {
+                    discordDevice = 'Desktop PC • Discord';
+                    discordDeviceType = 'desktop';
+                } else if (latestLanyardPresence.active_on_discord_mobile) {
+                    discordDevice = 'Mobile Phone • Discord';
                     discordDeviceType = 'mobile';
                 } else if (latestLanyardPresence.active_on_discord_web) {
-                    discordDevice = 'Web Browser (Discord)';
+                    discordDevice = 'Web Browser • Discord';
                     discordDeviceType = 'desktop';
                 }
             }
@@ -3335,6 +3377,12 @@
 
             for (const dt of directList) {
                 if (dt && dt.isPlaying && dt.title && !isAdvertisementTrack(dt.title, dt.artist, dt.album)) {
+                    // Check if stream is stale: if desktop hasn't sent heartbeat in > 15 seconds, the PC is off
+                    const streamAge = dt.updatedAtMs ? (Date.now() - (Number(dt.updatedAtMs) + serverClockOffset)) : 0;
+                    const isDesktop = String(dt.device || dt.deviceType || '').toLowerCase().includes('desktop');
+                    if (isDesktop && streamAge > 15000) {
+                        continue; // Desktop PC is off or inactive; allow mobile / Discord / Last.fm to take over
+                    }
                     tracks.push({
                         source: dt.source || 'Music',
                         title: dt.title,
@@ -3391,6 +3439,28 @@
                         parsed.deviceType = parsed.deviceType || discordDeviceType;
                         tracks.push(parsed);
                     }
+                }
+            }
+
+            // 4. Last.fm 24/7 Cloud Scrobble (for mobile, tablet, car, and web when PC is off)
+            if (latestLastFmTrack && latestLastFmTrack.title && !isAdvertisementTrack(latestLastFmTrack.title, latestLastFmTrack.artist, latestLastFmTrack.album)) {
+                const alreadyPresent = tracks.some(t =>
+                    t.title.toLowerCase() === latestLastFmTrack.title.toLowerCase() ||
+                    (t.source && t.source.toLowerCase() === 'spotify' && hasDirectSpotify)
+                );
+                if (!alreadyPresent) {
+                    tracks.push({
+                        source: latestLastFmTrack.source || 'Music',
+                        title: latestLastFmTrack.title,
+                        artist: latestLastFmTrack.artist,
+                        album: latestLastFmTrack.album,
+                        artworkUrl: latestLastFmTrack.artworkUrl,
+                        fallbackArtworkUrl: null,
+                        url: latestLastFmTrack.url,
+                        timestamps: null,
+                        device: latestLastFmTrack.device || 'Mobile / Cloud • Last.fm',
+                        deviceType: 'mobile'
+                    });
                 }
             }
 
@@ -3462,11 +3532,17 @@
                     }
                 };
 
-                const lastFmParam = currentProfileData.lastfmUser ? `&lastfm=${encodeURIComponent(currentProfileData.lastfmUser)}` : '';
-                const [lanyardData, directData] = await Promise.all([
+                const lastFmUser = (currentProfileData.lastfmUser || '').trim();
+                const lastFmParam = lastFmUser ? `&lastfm=${encodeURIComponent(lastFmUser)}` : '';
+                const reqs = [
                     fetchWithTimeout(`https://api.lanyard.rest/v1/users/${DISCORD_USER_ID}?_t=${Date.now()}`, 2500),
                     fetchWithTimeout(`/api/now-playing?_t=${Date.now()}${lastFmParam}`, 2500)
-                ]);
+                ];
+                if (lastFmUser) {
+                    reqs.push(fetchWithTimeout(`https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${encodeURIComponent(lastFmUser)}&api_key=4a9f2c38cb805c560f8d05b83f2f811b&format=json&limit=1`, 2500));
+                }
+
+                const [lanyardData, directData, lfmData] = await Promise.all(reqs);
 
                 if (lanyardData && lanyardData.success && lanyardData.data) {
                     latestLanyardPresence = lanyardData.data;
@@ -3482,6 +3558,29 @@
                         : (latestDirectTrack ? [latestDirectTrack] : []);
                     if (directData.onRepeat && (!currentProfileData.onRepeat || !currentProfileData.onRepeat.title)) {
                         currentProfileData.onRepeat = directData.onRepeat;
+                    }
+                }
+                if (lfmData && lfmData.recenttracks && lfmData.recenttracks.track) {
+                    const rawTrk = Array.isArray(lfmData.recenttracks.track) ? lfmData.recenttracks.track[0] : lfmData.recenttracks.track;
+                    if (rawTrk && rawTrk['@attr'] && rawTrk['@attr'].nowplaying === 'true') {
+                        const lTitle = (rawTrk.name || '').trim();
+                        const lArtist = (rawTrk.artist?.['#text'] || rawTrk.artist || '').trim();
+                        const lAlbum = (rawTrk.album?.['#text'] || '').trim();
+                        const imgs = rawTrk.image || [];
+                        const lArt = (imgs.find(i => i.size === 'extralarge') || imgs.find(i => i.size === 'large') || imgs[imgs.length - 1] || {})['#text'] || '';
+                        latestLastFmTrack = {
+                            source: 'Music',
+                            title: lTitle,
+                            artist: lArtist,
+                            album: lAlbum,
+                            artworkUrl: lArt,
+                            url: rawTrk.url || `https://open.spotify.com/search/${encodeURIComponent(`${lTitle} ${lArtist}`)}`,
+                            device: 'Mobile / Cloud • Last.fm',
+                            deviceType: 'mobile',
+                            provider: 'lastfm'
+                        };
+                    } else {
+                        latestLastFmTrack = null;
                     }
                 }
 
