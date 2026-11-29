@@ -88,7 +88,8 @@ body.menu-locked .right-half {
 /* Automatic modern CSS :has() lock for main and sub menus */
 .right-half:has(.menu-panel),
 .right-half:has(.profile-menu-panel),
-.right-half:has(.who-i-ult-menu-panel) {
+.right-half:has(.who-i-ult-menu-panel),
+.right-half:has(.socials-menu-panel) {
     overflow: hidden !important;
     overscroll-behavior: none !important;
     height: 100%;
@@ -198,7 +199,8 @@ body.menu-locked .right-half {
 }
 
 .profile-menu-panel,
-.who-i-ult-menu-panel {
+.who-i-ult-menu-panel,
+.socials-menu-panel {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -208,12 +210,14 @@ body.menu-locked .right-half {
 }
 
 .profile-menu-panel h2,
-.who-i-ult-menu-panel h2 {
+.who-i-ult-menu-panel h2,
+.socials-menu-panel h2 {
     margin: 0;
 }
 
 .profile-menu-panel > .sub-menu,
-.who-i-ult-menu-panel > .sub-menu {
+.who-i-ult-menu-panel > .sub-menu,
+.socials-menu-panel > .sub-menu {
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -385,11 +389,12 @@ h3 {
     line-height: 1.8;
 }
 
-.social-links {
+.social-links,
+.socials-sub-menu {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin-top: 10px;
+    gap: clamp(8px, min(2vh, 1.8vw), 20px);
+    margin: 0;
 }
 
 .social-link {
@@ -398,14 +403,31 @@ h3 {
     color: #ffffff;
     text-decoration: none;
     font-family: 'Press Start 2P', monospace;
-    font-size: 16px;
-    line-height: 1.6;
-    border: 2px solid #004cff;
-    background: rgba(0, 0, 0, 0.45);
-    border-radius: 8px;
-    padding: 8px 10px;
+    font-size: clamp(16px, min(2.5vw, 3.2vh), 30px);
+    line-height: clamp(1.3, 2vh, 1.6);
+    padding: clamp(2px, 0.4vh, 6px) 0;
+    letter-spacing: clamp(1px, 0.2vw, 2px);
+    border: none;
+    background: transparent;
+    box-shadow: none;
     transition: all 0.2s ease;
-    box-shadow: 0 0 8px rgba(0, 76, 255, 0.25);
+    cursor: pointer;
+    text-transform: uppercase;
+    outline: none;
+    position: relative;
+}
+
+.social-link::before {
+    content: '>';
+    opacity: 0;
+    color: #004cff;
+    margin-right: 8px;
+    transition: opacity 0.2s ease;
+}
+
+.social-link:hover::before,
+.social-link:focus::before {
+    opacity: 1;
 }
 
 .social-link:hover,
@@ -413,7 +435,7 @@ h3 {
     color: #004cff;
     transform: translateX(4px);
     text-shadow: 0 0 8px #004cff;
-    background: rgba(0, 76, 255, 0.08);
+    background: transparent;
 }
 
 .fact-box p,
@@ -2982,7 +3004,8 @@ h3 {
     body.menu-locked .right-half,
     .right-half:has(.menu-panel),
     .right-half:has(.profile-menu-panel),
-    .right-half:has(.who-i-ult-menu-panel) {
+    .right-half:has(.who-i-ult-menu-panel),
+    .right-half:has(.socials-menu-panel) {
         height: 100%;
         min-height: 0;
         max-height: 100%;
@@ -3119,7 +3142,8 @@ h3 {
     body.menu-locked .right-half,
     .right-half:has(.menu-panel),
     .right-half:has(.profile-menu-panel),
-    .right-half:has(.who-i-ult-menu-panel) {
+    .right-half:has(.who-i-ult-menu-panel),
+    .right-half:has(.socials-menu-panel) {
         height: 100%;
         min-height: 0;
         max-height: 100%;
@@ -3303,7 +3327,8 @@ h3 {
     }
 
     .profile-menu-panel,
-    .who-i-ult-menu-panel {
+    .who-i-ult-menu-panel,
+    .socials-menu-panel {
         width: 100% !important;
         min-height: 100% !important;
         height: auto !important;
@@ -3320,6 +3345,7 @@ h3 {
 
     .profile-menu-panel > .sub-menu,
     .who-i-ult-menu-panel > .sub-menu,
+    .socials-menu-panel > .sub-menu,
     .panel-content-only > .sub-menu {
         position: static !important;
         top: auto !important;
@@ -3780,7 +3806,8 @@ h3 {
     body.menu-locked .right-half,
     .right-half:has(.menu-panel),
     .right-half:has(.profile-menu-panel),
-    .right-half:has(.who-i-ult-menu-panel) {
+    .right-half:has(.who-i-ult-menu-panel),
+    .right-half:has(.socials-menu-panel) {
         margin: auto;
         padding: clamp(8px, 1.6vh, 14px) clamp(14px, 2vw, 20px);
         height: 100%;
@@ -3877,7 +3904,8 @@ h3 {
     body.menu-locked .right-half,
     .right-half:has(.menu-panel),
     .right-half:has(.profile-menu-panel),
-    .right-half:has(.who-i-ult-menu-panel) {
+    .right-half:has(.who-i-ult-menu-panel),
+    .right-half:has(.socials-menu-panel) {
         padding: 6px 10px;
         margin: auto;
         height: 100%;

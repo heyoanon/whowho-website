@@ -1826,18 +1826,19 @@
 
         const profileSections = {
             socials: `
-                <div class="panel-content">
+                <div class="panel-content-only socials-menu-panel">
+                    <div class="top-row">
+                        <button class="back-button" aria-label="Go back to main menu">←</button>
+                    </div>
                     <h2>SOCIALS</h2>
-                    <div class="fact-box socials-box">
-                        <div class="social-links">
-                            <a class="social-link" href="mailto:danyaellap@gmail.com" target="_blank" rel="noopener noreferrer">EMAIL</a>
-                            <a class="social-link" href="https://www.instagram.com/dandandalandamn/" target="_blank" rel="noopener noreferrer">INSTAGRAM</a>
-                            <a class="social-link" href="https://github.com/heyoanon/heyoanon" target="_blank" rel="noopener noreferrer">GITHUB</a>
-                            <a class="social-link" href="https://discord.com/users/772073053097033741" target="_blank" rel="noopener noreferrer">DISCORD</a>
-                            <a class="social-link" href="https://open.spotify.com/user/31xlsqnowc5autb22oupuge64fvq" target="_blank" rel="noopener noreferrer">SPOTIFY</a>
-                            <a class="social-link" href="https://www.youtube.com/@anoanondan" target="_blank" rel="noopener noreferrer">YOUTUBE</a>
-                            <a class="social-link" href="https://www.reddit.com/user/AnonymousDan_03/" target="_blank" rel="noopener noreferrer">REDDIT</a>
-                        </div>
+                    <div class="sub-menu socials-sub-menu">
+                        <a class="menu-item social-link" href="mailto:danyaellap@gmail.com" target="_blank" rel="noopener noreferrer">EMAIL</a>
+                        <a class="menu-item social-link" href="https://www.instagram.com/dandandalandamn/" target="_blank" rel="noopener noreferrer">INSTAGRAM</a>
+                        <a class="menu-item social-link" href="https://github.com/heyoanon/heyoanon" target="_blank" rel="noopener noreferrer">GITHUB</a>
+                        <a class="menu-item social-link" href="https://discord.com/users/772073053097033741" target="_blank" rel="noopener noreferrer">DISCORD</a>
+                        <a class="menu-item social-link" href="https://open.spotify.com/user/31xlsqnowc5autb22oupuge64fvq" target="_blank" rel="noopener noreferrer">SPOTIFY</a>
+                        <a class="menu-item social-link" href="https://www.youtube.com/@anoanondan" target="_blank" rel="noopener noreferrer">YOUTUBE</a>
+                        <a class="menu-item social-link" href="https://www.reddit.com/user/AnonymousDan_03/" target="_blank" rel="noopener noreferrer">REDDIT</a>
                     </div>
                 </div>
             `,
@@ -7771,7 +7772,7 @@
             if (updateHistory) {
                 history.pushState({ screen: 'page', page: pageName, depth: 1 }, '', `#${pageName}`);
             }
-            setMenuLocked(pageName === 'profile');
+            setMenuLocked(pageName === 'profile' || pageName === 'socials');
 
             if (pageName === 'profile') {
                 rightPanel.innerHTML = `
@@ -7801,6 +7802,40 @@
                     button.addEventListener('click', () => {
                         playArcadeBeep();
                         renderDetail(button.dataset.page, true);
+                    });
+                });
+                return;
+            }
+
+            if (pageName === 'socials') {
+                rightPanel.innerHTML = `
+                    <div class="panel-content-only socials-menu-panel">
+                        <div class="top-row">
+                            <button class="back-button" aria-label="Go back to main menu">←</button>
+                        </div>
+                        <h2>SOCIALS</h2>
+                        <div class="sub-menu socials-sub-menu">
+                            <a class="menu-item social-link" href="mailto:danyaellap@gmail.com" target="_blank" rel="noopener noreferrer">EMAIL</a>
+                            <a class="menu-item social-link" href="https://www.instagram.com/dandandalandamn/" target="_blank" rel="noopener noreferrer">INSTAGRAM</a>
+                            <a class="menu-item social-link" href="https://github.com/heyoanon/heyoanon" target="_blank" rel="noopener noreferrer">GITHUB</a>
+                            <a class="menu-item social-link" href="https://discord.com/users/772073053097033741" target="_blank" rel="noopener noreferrer">DISCORD</a>
+                            <a class="menu-item social-link" href="https://open.spotify.com/user/31xlsqnowc5autb22oupuge64fvq" target="_blank" rel="noopener noreferrer">SPOTIFY</a>
+                            <a class="menu-item social-link" href="https://www.youtube.com/@anoanondan" target="_blank" rel="noopener noreferrer">YOUTUBE</a>
+                            <a class="menu-item social-link" href="https://www.reddit.com/user/AnonymousDan_03/" target="_blank" rel="noopener noreferrer">REDDIT</a>
+                        </div>
+                    </div>
+                `;
+
+                const backBtn = document.querySelector('.back-button');
+                if (backBtn) {
+                    backBtn.addEventListener('click', () => {
+                        navigateBack('menu');
+                    });
+                }
+
+                document.querySelectorAll('.socials-menu-panel .menu-item').forEach(link => {
+                    link.addEventListener('click', () => {
+                        playArcadeBeep();
                     });
                 });
                 return;
