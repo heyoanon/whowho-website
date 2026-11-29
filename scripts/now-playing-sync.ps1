@@ -1,4 +1,4 @@
-# Windows Now Playing Broadcast Script for Whoami
+﻿# Windows Now Playing Broadcast Script for Whoami
 # Automatically detects current audio playback from Spotify, YouTube Music, Apple Music, and any browser/desktop app
 # and syncs it in real-time to your Whoami website whenever a track changes or pauses, including streaming service & device location.
 
@@ -143,6 +143,67 @@ $lastBroadcastPosition = -1
 $lastBroadcastTime = [DateTime]::MinValue
 $artworkCache = @{}
 
+Function Get-CandidateScore {
+    param(
+        [string]$itemArtist = "",
+        [string]$itemTitle = "",
+        [string]$itemAlbum = "",
+        [string]$recordType = "",
+        [string]$cleanArtist = "",
+        [string]$cleanTitle = "",
+        [string]$cleanAlbum = ""
+    )
+    $iArtist = $itemArtist.ToLower()
+    $iTitle = $itemTitle.ToLower()
+    $iAlbum = $itemAlbum.ToLower()
+    $cArtist = $cleanArtist.ToLower()
+    $cTitle = $cleanTitle.ToLower()
+    $cAlbum = $cleanAlbum.ToLower()
+
+    $artistMatches = (-not $cArtist) -or $iArtist.Contains($cArtist) -or $cArtist.Contains($iArtist)
+    $titleMatches = (-not $cTitle) -or $iTitle.Contains($cTitle) -or $cTitle.Contains($iTitle)
+
+    if ((-not $artistMatches) -and (-not $titleMatches)) { return -1 }
+
+    $score = 0
+    if ($artistMatches) { $score += 30 }
+    if ($titleMatches) { $score += 40 }
+
+    # Strict Album Matching: Prioritize the specific album where the track belongs
+    if ($cAlbum) {
+        if ($iAlbum -eq $cAlbum) {
+            $score += 120 # Exact album match
+        } elseif ($iAlbum.Contains($cAlbum) -or $cAlbum.Contains($iAlbum)) {
+            $score += 85  # Substring album match
+        } else {
+            $words = $cAlbum -split '\s+' | Where-Object { $_.Length -gt 2 }
+            if ($words -and $words.Count -gt 0) {
+                $matchedWords = $words | Where-Object { $iAlbum.Contains($_) }
+                if ($matchedWords -and $matchedWords.Count -gt 0) {
+                    $score += [int](($matchedWords.Count / $words.Count) * 60)
+                } else {
+                    $score -= 40 # Penalty for mismatched album
+                }
+            } else {
+                $score -= 40
+            }
+        }
+    } else {
+        if ($recordType -eq "album" -or $recordType -match "album") {
+            $score += 20
+        } elseif ($recordType -eq "single") {
+            $score += 5
+        }
+    }
+
+    $combined = "$iArtist $iTitle $iAlbum"
+    if ($combined -match '\b(karaoke|tribute|cover band|instrumental version)\b') {
+        $score -= 60
+    }
+
+    return $score
+}
+
 Function Get-TrackArtwork {
     param(
         [string]$artist = "",
@@ -150,13 +211,14 @@ Function Get-TrackArtwork {
         [string]$album = ""
     )
     if (-not $title) { return @{ artworkUrl = ""; album = $album } }
-    $cacheKey = "$artist - $title - $album"
+    $cacheKey = if ($album) { "$artist - $title - $album" } else { "$artist - $title" }
     if ($artworkCache.ContainsKey($cacheKey)) {
         return $artworkCache[$cacheKey]
     }
 
     $rawArtist = $artist.Trim()
     $rawTitle = $title.Trim()
+    $cleanAlbum = $album.Trim()
     $isGeneric = (-not $rawArtist) -or ($rawArtist -match "^(bitchord|youtube music|spotify|apple music|music|unknown|radio)$")
 
     # If artist is generic or empty, attempt title separation
@@ -178,7 +240,8 @@ Function Get-TrackArtwork {
     $primaryArtist = $primaryArtist.Trim()
 
     $queries = @(
-        "$primaryArtist $cleanTitle $album",
+        "$primaryArtist $cleanTitle $cleanAlbum",
+        "$primaryArtist $cleanAlbum",
         "$primaryArtist $cleanTitle",
         "$cleanTitle $primaryArtist",
         "$cleanTitle"
@@ -189,27 +252,29 @@ Function Get-TrackArtwork {
         if (-not $trimmedQ) { continue }
         try {
             $enc = [System.Uri]::EscapeDataString($trimmedQ)
-            $url = "https://api.deezer.com/search?q=$enc&limit=6"
+            $url = "https://api.deezer.com/search?q=$enc&limit=8"
             $resp = Invoke-RestMethod -Uri $url -Method GET -TimeoutSec 3 -ErrorAction SilentlyContinue
             if ($resp -and $resp.data -and $resp.data.Count -gt 0) {
-                $match = $resp.data | Where-Object {
-                    $itemArtist = if ($_.artist -and $_.artist.name) { $_.artist.name.ToLower() } else { "" }
-                    $itemTitle = if ($_.title) { $_.title.ToLower() } else { "" }
-                    $primaryLower = $primaryArtist.ToLower()
-                    $titleLower = $cleanTitle.ToLower()
-                    $artistOk = (-not $primaryLower) -or $itemArtist.Contains($primaryLower) -or $primaryLower.Contains($itemArtist)
-                    $titleOk = (-not $titleLower) -or $itemTitle.Contains($titleLower) -or $titleLower.Contains($itemTitle)
-                    $artistOk -and $titleOk
-                } | Select-Object -First 1
+                $bestMatch = $null
+                $bestScore = -1
 
-                if (-not $match -and $primaryArtist) {
-                    $match = $resp.data[0]
+                foreach ($item in $resp.data) {
+                    $itemArtist = if ($item.artist -and $item.artist.name) { $item.artist.name } else { "" }
+                    $itemTitle = if ($item.title) { $item.title } else { "" }
+                    $itemAlbum = if ($item.album -and $item.album.title) { $item.album.title } else { "" }
+                    $recType = if ($item.record_type) { $item.record_type } else { "" }
+
+                    $s = Get-CandidateScore -itemArtist $itemArtist -itemTitle $itemTitle -itemAlbum $itemAlbum -recordType $recType -cleanArtist $primaryArtist -cleanTitle $cleanTitle -cleanAlbum $cleanAlbum
+                    if ($s -gt $bestScore) {
+                        $bestScore = $s
+                        $bestMatch = $item
+                    }
                 }
 
-                if ($match -and $match.album) {
-                    $art = if ($match.album.cover_xl) { $match.album.cover_xl } elseif ($match.album.cover_big) { $match.album.cover_big } else { $match.album.cover_medium }
-                    $alb = if ($album) { $album } else { $match.album.title }
-                    $dur = if ($match.duration -and $match.duration -gt 0) { [int]$match.duration } else { 0 }
+                if ($bestMatch -and $bestMatch.album -and $bestScore -gt 0) {
+                    $art = if ($bestMatch.album.cover_xl) { $bestMatch.album.cover_xl } elseif ($bestMatch.album.cover_big) { $bestMatch.album.cover_big } else { $bestMatch.album.cover_medium }
+                    $alb = if ($bestMatch.album.title) { $bestMatch.album.title } elseif ($album) { $album } else { "" }
+                    $dur = if ($bestMatch.duration -and $bestMatch.duration -gt 0) { [int]$bestMatch.duration } else { 0 }
                     $res = @{ artworkUrl = $art; album = $alb; durationSec = $dur }
                     $artworkCache[$cacheKey] = $res
                     return $res
@@ -218,32 +283,41 @@ Function Get-TrackArtwork {
         } catch {}
     }
 
-    # 2. Try iTunes Search API as secondary fallback
-    foreach ($q in @("$primaryArtist $cleanTitle", "$cleanTitle")) {
+    # 2. Try iTunes Search API as secondary fallback with album scoring
+    $itQueries = @(
+        "$primaryArtist $cleanTitle $cleanAlbum",
+        "$primaryArtist $cleanTitle",
+        "$cleanTitle"
+    )
+    foreach ($q in $itQueries) {
         $trimmedQ = $q.Trim()
         if (-not $trimmedQ) { continue }
         try {
             $term = [System.Uri]::EscapeDataString($trimmedQ)
-            $itUrl = "https://itunes.apple.com/search?term=$term&entity=song&limit=5"
+            $itUrl = "https://itunes.apple.com/search?term=$term&entity=song&limit=8"
             $itResp = Invoke-RestMethod -Uri $itUrl -Method GET -TimeoutSec 3 -ErrorAction SilentlyContinue
             if ($itResp -and $itResp.results -and $itResp.results.Count -gt 0) {
-                $itMatch = $itResp.results | Where-Object {
-                    $a = if ($_.artistName) { $_.artistName.ToLower() } else { "" }
-                    $t = if ($_.trackName) { $_.trackName.ToLower() } else { "" }
-                    $p = $primaryArtist.ToLower()
-                    $c = $cleanTitle.ToLower()
-                    ((-not $p) -or $a.Contains($p) -or $p.Contains($a)) -and ((-not $c) -or $t.Contains($c) -or $c.Contains($t))
-                } | Select-Object -First 1
+                $bestIt = $null
+                $bestScore = -1
 
-                if (-not $itMatch) {
-                    $itMatch = $itResp.results[0]
+                foreach ($item in $itResp.results) {
+                    $itemArtist = if ($item.artistName) { $item.artistName } else { "" }
+                    $itemTitle = if ($item.trackName) { $item.trackName } else { "" }
+                    $itemAlbum = if ($item.collectionName) { $item.collectionName } else { "" }
+                    $recType = if ($item.collectionType) { $item.collectionType } else { "" }
+
+                    $s = Get-CandidateScore -itemArtist $itemArtist -itemTitle $itemTitle -itemAlbum $itemAlbum -recordType $recType -cleanArtist $primaryArtist -cleanTitle $cleanTitle -cleanAlbum $cleanAlbum
+                    if ($s -gt $bestScore) {
+                        $bestScore = $s
+                        $bestIt = $item
+                    }
                 }
 
-                if ($itMatch) {
-                    $rawArt = if ($itMatch.artworkUrl100) { $itMatch.artworkUrl100 } else { $itMatch.artworkUrl60 }
+                if ($bestIt -and $bestScore -gt 0) {
+                    $rawArt = if ($bestIt.artworkUrl100) { $bestIt.artworkUrl100 } else { $bestIt.artworkUrl60 }
                     $art = if ($rawArt) { $rawArt -replace '\/\d+x\d+bb\.', '/600x600bb.' } else { "" }
-                    $alb = if ($album) { $album } else { $itMatch.collectionName }
-                    $dur = if ($itMatch.trackTimeMillis -and $itMatch.trackTimeMillis -gt 0) { [Math]::Round($itMatch.trackTimeMillis / 1000) } else { 0 }
+                    $alb = if ($bestIt.collectionName) { $bestIt.collectionName } elseif ($album) { $album } else { "" }
+                    $dur = if ($bestIt.trackTimeMillis -and $bestIt.trackTimeMillis -gt 0) { [Math]::Round($bestIt.trackTimeMillis / 1000) } else { 0 }
                     $res = @{ artworkUrl = $art; album = $alb; durationSec = $dur }
                     $artworkCache[$cacheKey] = $res
                     return $res

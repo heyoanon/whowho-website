@@ -901,27 +901,105 @@ function isAdvertisementTrack(title, artist, album) {
   return false;
 }
 
-async function searchSpotifyTrackArtwork(artist, title) {
+function scoreCandidateMatch(item, cleanArtist, cleanTitle, cleanAlbum) {
+  const itemArtist = String(item.artist || item.artistName || item.artist?.name || '').toLowerCase();
+  const itemTitle = String(item.title || item.title_short || item.trackName || '').toLowerCase();
+  const itemAlbum = String(item.album?.title || item.collectionName || item.album || '').toLowerCase();
+  const recordType = String(item.record_type || item.album?.record_type || item.collectionType || '').toLowerCase();
+
+  const pArtist = String(cleanArtist || '').toLowerCase();
+  const cTitle = String(cleanTitle || '').toLowerCase();
+  const cAlbum = String(cleanAlbum || '').toLowerCase();
+
+  const artistMatches = !pArtist || itemArtist.includes(pArtist) || pArtist.includes(itemArtist);
+  const titleMatches = !cTitle || itemTitle.includes(cTitle) || cTitle.includes(itemTitle);
+
+  if (!artistMatches && !titleMatches) return -1;
+
+  let score = 0;
+  if (artistMatches) score += 30;
+  if (titleMatches) score += 40;
+
+  // Strict Album Matching: Prioritize the specific album where the track belongs
+  if (cAlbum) {
+    if (itemAlbum === cAlbum) {
+      score += 120; // Perfect exact album match
+    } else if (itemAlbum.includes(cAlbum) || cAlbum.includes(itemAlbum)) {
+      score += 85;  // Strong substring album match
+    } else {
+      const cWords = cAlbum.split(/\s+/).filter(w => w.length > 2);
+      const matchedWords = cWords.filter(w => itemAlbum.includes(w));
+      if (matchedWords.length > 0) {
+        score += (matchedWords.length / cWords.length) * 60;
+      } else {
+        score -= 40; // Penalty: this release does not match the requested album
+      }
+    }
+  } else {
+    // No album provided: prefer studio albums over singles/compilations
+    if (recordType === 'album' || /album/i.test(recordType)) {
+      score += 20;
+    } else if (recordType === 'single') {
+      score += 5;
+    }
+  }
+
+  // Penalize karaoke or tribute versions
+  if (/\b(karaoke|tribute|cover band|instrumental version)\b/i.test(itemArtist + ' ' + itemTitle + ' ' + itemAlbum)) {
+    score -= 60;
+  }
+
+  return score;
+}
+
+async function searchSpotifyTrackArtwork(artist, title, album = '') {
   try {
     const token = await getSpotifyAccessToken();
     if (!token) return null;
-    const q = encodeURIComponent(`track:${title} artist:${artist}`);
-    const res = await fetch(`https://api.spotify.com/v1/search?q=${q}&type=track&limit=3`, {
-      headers: { 'Authorization': `Bearer ${token}` }
-    });
-    if (res.ok) {
-      const data = await res.json();
-      const items = data.tracks?.items;
-      if (items && items.length > 0) {
-        const item = items[0];
-        const art = item.album?.images?.[0]?.url || '';
-        if (art) {
-          return {
-            artworkUrl: art,
-            album: item.album?.name || '',
-            url: item.external_urls?.spotify || '',
-            durationMs: item.duration_ms || 0
-          };
+
+    const queries = [];
+    if (album) {
+      queries.push(`track:${title} artist:${artist} album:${album}`);
+    }
+    queries.push(`track:${title} artist:${artist}`);
+
+    for (const qStr of queries) {
+      const encoded = encodeURIComponent(qStr);
+      const res = await fetch(`https://api.spotify.com/v1/search?q=${encoded}&type=track&limit=6`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const items = data.tracks?.items;
+        if (items && items.length > 0) {
+          let bestItem = null;
+          let bestScore = -1;
+
+          for (const itm of items) {
+            const itmObj = {
+              artist: itm.artists?.map(a => a.name).join(', '),
+              title: itm.name,
+              album: itm.album?.name,
+              record_type: itm.album?.album_type
+            };
+            const s = scoreCandidateMatch(itmObj, artist, title, album);
+            if (s > bestScore) {
+              bestScore = s;
+              bestItem = itm;
+            }
+          }
+
+          if (bestItem && bestScore > 0) {
+            const art = bestItem.album?.images?.[0]?.url || '';
+            if (art) {
+              return {
+                artworkUrl: art,
+                album: bestItem.album?.name || album,
+                url: bestItem.external_urls?.spotify || '',
+                durationMs: bestItem.duration_ms || 0
+              };
+            }
+          }
         }
       }
     }
@@ -941,14 +1019,17 @@ async function resolveTrackArtwork(artist, title, album = '') {
   const cleanTitle = parsed.title;
   const cleanAlbum = cleanMusicTitle(rawAlbum);
 
-  const cacheKey = `${cleanArtist.toLowerCase()}:::${cleanTitle.toLowerCase()}`;
+  const cacheKey = cleanAlbum
+    ? `${cleanArtist.toLowerCase()}:::${cleanTitle.toLowerCase()}:::${cleanAlbum.toLowerCase()}`
+    : `${cleanArtist.toLowerCase()}:::${cleanTitle.toLowerCase()}`;
+
   if (artworkMemoryCache.has(cacheKey)) {
     return artworkMemoryCache.get(cacheKey);
   }
 
-  // 1. Try Spotify Catalog Search first if token is available (fastest and highest fidelity CDN)
+  // 1. Try Spotify Catalog Search first with album matching
   if (cleanTitle && cleanArtist) {
-    const spotRes = await searchSpotifyTrackArtwork(cleanArtist, cleanTitle);
+    const spotRes = await searchSpotifyTrackArtwork(cleanArtist, cleanTitle, cleanAlbum);
     if (spotRes && spotRes.artworkUrl) {
       const resultObj = {
         artworkUrl: spotRes.artworkUrl,
@@ -962,51 +1043,44 @@ async function resolveTrackArtwork(artist, title, album = '') {
     }
   }
 
-  // Multi-tier query candidates
+  // Multi-tier query candidates (with album-first priority)
   const queries = [
     cleanArtist && cleanAlbum ? `${cleanArtist} ${cleanTitle} ${cleanAlbum}` : null,
+    cleanArtist && cleanAlbum ? `${cleanArtist} ${cleanAlbum}` : null,
     cleanArtist ? `${cleanArtist} ${cleanTitle}` : null,
     cleanArtist ? `${cleanTitle} ${cleanArtist}` : null,
-    cleanTitle,
-    cleanArtist && cleanAlbum ? `${cleanArtist} ${cleanAlbum}` : null
+    cleanTitle
   ].filter(Boolean);
 
-  // 2. Try Deezer Search API (ultra accurate, server-to-server with high-res cover_xl)
+  // 2. Try Deezer Search API with album scoring
   for (const query of queries) {
     try {
       const encoded = encodeURIComponent(query);
-      const res = await fetch(`https://api.deezer.com/search?q=${encoded}&limit=8`, {
+      const res = await fetch(`https://api.deezer.com/search?q=${encoded}&limit=10`, {
         headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
       });
       if (res.ok) {
         const json = await res.json();
         if (json && json.data && json.data.length > 0) {
-          const match = json.data.find(item => {
-            const itemArtist = (item.artist?.name || '').toLowerCase();
-            const itemTitle = (item.title || item.title_short || '').toLowerCase();
-            const itemAlbum = (item.album?.title || '').toLowerCase();
+          let bestMatch = null;
+          let bestScore = -1;
 
-            const pArtist = cleanArtist.toLowerCase();
-            const cTitle = cleanTitle.toLowerCase();
-            const cAlbum = cleanAlbum.toLowerCase();
+          for (const item of json.data) {
+            const s = scoreCandidateMatch(item, cleanArtist, cleanTitle, cleanAlbum);
+            if (s > bestScore) {
+              bestScore = s;
+              bestMatch = item;
+            }
+          }
 
-            const artistMatches = !pArtist || itemArtist.includes(pArtist) || pArtist.includes(itemArtist);
-            const titleMatches = !cTitle || itemTitle.includes(cTitle) || cTitle.includes(itemTitle);
-            const albumMatches = cAlbum && (itemAlbum.includes(cAlbum) || cAlbum.includes(itemAlbum));
-
-            if (artistMatches && (titleMatches || albumMatches)) return true;
-            if (!pArtist && titleMatches) return true;
-            return false;
-          }) || (cleanArtist && json.data[0]); // Rank 1 fallback if query contained specific artist
-
-          if (match && match.album) {
-            const art = match.album.cover_xl || match.album.cover_big || match.album.cover_medium || match.album.cover;
+          if (bestMatch && bestMatch.album && bestScore > 0) {
+            const art = bestMatch.album.cover_xl || bestMatch.album.cover_big || bestMatch.album.cover_medium || bestMatch.album.cover;
             if (art) {
               const resultObj = {
                 artworkUrl: art,
-                album: match.album.title || rawAlbum,
-                url: match.link || '',
-                durationMs: match.duration ? (match.duration * 1000) : 0
+                album: bestMatch.album.title || rawAlbum,
+                url: bestMatch.link || '',
+                durationMs: bestMatch.duration ? (bestMatch.duration * 1000) : 0
               };
               if (artworkMemoryCache.size > 500) artworkMemoryCache.clear();
               artworkMemoryCache.set(cacheKey, resultObj);
@@ -1018,41 +1092,36 @@ async function resolveTrackArtwork(artist, title, album = '') {
     } catch { }
   }
 
-  // 3. Try iTunes Search API with high-resolution upgrade (600x600bb.jpg)
+  // 3. Try iTunes Search API with album scoring and 600x600 artwork
   for (const query of queries) {
     try {
       const term = encodeURIComponent(query);
-      const res = await fetch(`https://itunes.apple.com/search?term=${term}&entity=song&limit=5`, {
+      const res = await fetch(`https://itunes.apple.com/search?term=${term}&entity=song&limit=8`, {
         headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
       });
       if (res.ok) {
         const json = await res.json();
         if (json && json.results && json.results.length > 0) {
-          const match = json.results.find(item => {
-            const itemArtist = (item.artistName || '').toLowerCase();
-            const itemTrack = (item.trackName || '').toLowerCase();
-            const itemAlbum = (item.collectionName || '').toLowerCase();
+          let bestMatch = null;
+          let bestScore = -1;
 
-            const pArtist = cleanArtist.toLowerCase();
-            const cTitle = cleanTitle.toLowerCase();
-            const cAlbum = cleanAlbum.toLowerCase();
+          for (const item of json.results) {
+            const s = scoreCandidateMatch(item, cleanArtist, cleanTitle, cleanAlbum);
+            if (s > bestScore) {
+              bestScore = s;
+              bestMatch = item;
+            }
+          }
 
-            const artistMatches = !pArtist || itemArtist.includes(pArtist) || pArtist.includes(itemArtist);
-            const titleMatches = !cTitle || itemTrack.includes(cTitle) || cTitle.includes(itemTrack);
-            const albumMatches = cAlbum && (itemAlbum.includes(cAlbum) || cAlbum.includes(itemAlbum));
-
-            return (artistMatches && (titleMatches || albumMatches)) || (!pArtist && titleMatches);
-          }) || json.results[0]; // Top search relevance result
-
-          if (match) {
-            const rawArt = match.artworkUrl100 || match.artworkUrl60 || '';
+          if (bestMatch && bestScore > 0) {
+            const rawArt = bestMatch.artworkUrl100 || bestMatch.artworkUrl60 || '';
             const artworkUrl = rawArt ? rawArt.replace(/\/\d+x\d+bb\./, '/600x600bb.') : '';
             if (artworkUrl) {
               const resultObj = {
                 artworkUrl,
-                album: match.collectionName || rawAlbum,
-                url: match.trackViewUrl || '',
-                durationMs: match.trackTimeMillis || 0
+                album: bestMatch.collectionName || rawAlbum,
+                url: bestMatch.trackViewUrl || '',
+                durationMs: bestMatch.trackTimeMillis || 0
               };
               if (artworkMemoryCache.size > 500) artworkMemoryCache.clear();
               artworkMemoryCache.set(cacheKey, resultObj);
