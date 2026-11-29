@@ -121,7 +121,7 @@ body.menu-locked .right-half {
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: clamp(6px, min(1.8vh, 1.4vw), 18px);
+    gap: clamp(8px, min(2vh, 1.6vw), 22px);
     align-items: flex-start;
     text-align: left;
     height: auto;
@@ -135,7 +135,7 @@ body.menu-locked .right-half {
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: clamp(6px, min(1.8vh, 1.4vw), 18px);
+    gap: clamp(8px, min(2vh, 1.6vw), 22px);
     margin-top: 6px;
     padding-left: 2px;
     align-items: flex-start;
@@ -146,18 +146,18 @@ body.menu-locked .right-half {
     align-self: flex-start;
     text-align: left;
     white-space: nowrap;
-    font-size: clamp(12px, min(1.65vw, 2.5vh), 26px);
-    line-height: clamp(1.2, 2vh, 1.75);
-    padding: clamp(1px, 0.3vh, 5px) 0;
-    letter-spacing: clamp(0.5px, 0.12vw, 1.5px);
+    font-size: clamp(16px, min(2.4vw, 3.4vh), 32px);
+    line-height: clamp(1.3, 2.2vh, 1.8);
+    padding: clamp(2px, 0.4vh, 6px) 0;
+    letter-spacing: clamp(0.75px, 0.15vw, 2px);
 }
 
 .menu-panel h1 {
     align-self: center;
-    margin: 0 0 clamp(4px, 1.5vh, 16px) 0;
+    margin: 0 0 clamp(6px, 1.8vh, 20px) 0;
     text-align: center;
-    font-size: clamp(20px, min(3.2vw, 4.2vh), 42px);
-    letter-spacing: clamp(1px, 0.2vw, 3px);
+    font-size: clamp(24px, min(4vw, 5vh), 48px);
+    letter-spacing: clamp(1.5px, 0.25vw, 3.5px);
 }
 
 .profile-menu-panel,
@@ -253,18 +253,18 @@ h3 {
     color: #ffffff;
     font-family: 'Press Start 2P', monospace;
     text-align: left;
-    padding: 2px 0;
+    padding: 3px 0;
     cursor: pointer;
-    font-size: clamp(15px, 1.85vw, 28px);
+    font-size: clamp(16px, 2.2vw, 32px);
     text-transform: uppercase;
     transition: all 0.2s ease;
     position: relative;
-    letter-spacing: 1px;
+    letter-spacing: 1.2px;
     outline: none;
     display: block;
     width: fit-content;
     max-width: 100%;
-    line-height: 2;
+    line-height: 1.8;
     white-space: normal;
     word-break: break-word;
 }
@@ -2954,13 +2954,13 @@ h3 {
     }
 
     body.menu-locked .menu-panel h1 {
-        font-size: clamp(20px, min(6vw, 4vh), 32px);
+        font-size: clamp(24px, min(6.5vw, 4.5vh), 36px);
         margin-bottom: clamp(6px, 1.5vh, 14px);
     }
 
     .menu-item {
-        font-size: clamp(13px, min(3.8vw, 2.4vh), 20px);
-        line-height: clamp(1.25, 2vh, 1.6);
+        font-size: clamp(15px, min(4.2vw, 2.8vh), 24px);
+        line-height: clamp(1.3, 2.2vh, 1.7);
     }
 }
 
@@ -3071,13 +3071,13 @@ h3 {
     }
 
     body.menu-locked .menu-panel h1 {
-        font-size: clamp(16px, min(6.5vw, 3.8vh), 26px);
-        margin-bottom: clamp(4px, 1.2vh, 10px);
+        font-size: clamp(20px, min(7vw, 4.4vh), 30px);
+        margin-bottom: clamp(6px, 1.4vh, 12px);
     }
 
     body.menu-locked .menu-item {
-        font-size: clamp(11px, min(4.2vw, 2.3vh), 16px);
-        line-height: clamp(1.2, 1.9vh, 1.5);
+        font-size: clamp(14px, min(4.8vw, 2.7vh), 20px);
+        line-height: clamp(1.25, 2.1vh, 1.6);
     }
 
     .panel-content-only {
@@ -3315,7 +3315,7 @@ h3 {
     }
 
     .menu-item {
-        font-size: clamp(13px, 4.2vw, 17px);
+        font-size: clamp(15px, 4.8vw, 22px);
         line-height: 1.8;
         white-space: normal;
         word-break: break-word;
@@ -3672,7 +3672,7 @@ h3 {
     }
 
     .menu-item {
-        font-size: 11px;
+        font-size: clamp(13px, 4.2vw, 17px);
         padding: 4px 5px;
         line-height: 1.6;
     }
@@ -3717,14 +3717,14 @@ h3 {
     }
 
     body.menu-locked .menu-panel h1 {
-        margin-bottom: clamp(3px, 1vh, 8px);
-        font-size: clamp(15px, 3.4vh, 22px);
+        margin-bottom: clamp(4px, 1.2vh, 10px);
+        font-size: clamp(18px, 3.8vh, 26px);
     }
 
     body.menu-locked .menu-item {
-        font-size: clamp(10px, 2.2vh, 16px);
-        line-height: 1.35;
-        padding: 1px 0;
+        font-size: clamp(13px, 2.6vh, 19px);
+        line-height: 1.45;
+        padding: 2px 0;
     }
 
     .right-half {
@@ -3792,19 +3792,19 @@ h3 {
     }
 
     body.menu-locked .menu-panel h1 {
-        font-size: clamp(13px, 3vh, 16px);
-        margin-bottom: 3px;
+        font-size: clamp(15px, 3.4vh, 20px);
+        margin-bottom: 4px;
     }
 
     body.menu-locked .menu-panel {
-        gap: clamp(3px, 1vh, 6px);
+        gap: clamp(4px, 1.2vh, 8px);
         overflow: hidden;
     }
 
     body.menu-locked .menu-item {
-        font-size: clamp(9px, 2vh, 12px);
-        line-height: 1.15;
-        padding: 0;
+        font-size: clamp(12px, 2.5vh, 16px);
+        line-height: 1.25;
+        padding: 1px 0;
     }
 
     .split-container {
@@ -3838,7 +3838,7 @@ h3 {
     }
 
     .menu-item {
-        font-size: 11px;
+        font-size: clamp(12px, 2.5vh, 15px);
         line-height: 1.4;
         padding: 2px 4px;
     }
