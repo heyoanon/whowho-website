@@ -216,23 +216,23 @@ body.menu-locked .right-half {
 .profile-menu-panel .top-row,
 .who-i-ult-menu-panel .top-row,
 .socials-menu-panel .top-row {
-    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
-    min-height: 38px;
-    padding: 0 46px;
+    margin: 0;
+    padding: 0;
     box-sizing: border-box;
 }
 
-.profile-menu-panel .top-row .back-button,
-.who-i-ult-menu-panel .top-row .back-button,
-.socials-menu-panel .top-row .back-button {
+.profile-menu-panel .back-button,
+.who-i-ult-menu-panel .back-button,
+.socials-menu-panel .back-button {
     position: absolute;
+    top: 0;
     left: 0;
-    top: 50%;
-    transform: translateY(-50%);
+    z-index: 10;
+    transform: none;
 }
 
 .profile-menu-panel .top-row h2,
@@ -243,7 +243,8 @@ body.menu-locked .right-half {
     align-self: center;
     font-size: clamp(24px, min(4vw, 4.5vh), 38px);
     letter-spacing: clamp(1.2px, 0.25vw, 3px);
-    text-shadow: 0 0 10px #ffffff, 0 0 20px #00ffff, 0 0 35px #004cff;
+    color: #004cff;
+    text-shadow: none !important;
 }
 
 .profile-menu-panel > .sub-menu,
