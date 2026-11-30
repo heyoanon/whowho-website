@@ -207,14 +207,43 @@ body.menu-locked .right-half {
     height: 100%;
     max-height: 100%;
     overflow: hidden;
-    justify-content: flex-start;
-    gap: clamp(12px, 2.2vh, 22px);
+    justify-content: center;
+    gap: clamp(14px, 2.5vh, 26px);
+    box-sizing: border-box;
+    padding: clamp(8px, 1.8vh, 20px) clamp(16px, 2.5vw, 36px);
 }
 
-.profile-menu-panel h2,
-.who-i-ult-menu-panel h2,
-.socials-menu-panel h2 {
-    margin: 0;
+.profile-menu-panel .top-row,
+.who-i-ult-menu-panel .top-row,
+.socials-menu-panel .top-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 38px;
+    padding: 0 46px;
+    box-sizing: border-box;
+}
+
+.profile-menu-panel .top-row .back-button,
+.who-i-ult-menu-panel .top-row .back-button,
+.socials-menu-panel .top-row .back-button {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.profile-menu-panel .top-row h2,
+.who-i-ult-menu-panel .top-row h2,
+.socials-menu-panel .top-row h2 {
+    margin: 0 auto;
+    text-align: center;
+    align-self: center;
+    font-size: clamp(24px, min(4vw, 4.5vh), 38px);
+    letter-spacing: clamp(1.2px, 0.25vw, 3px);
+    text-shadow: 0 0 10px #ffffff, 0 0 20px #00ffff, 0 0 35px #004cff;
 }
 
 .profile-menu-panel > .sub-menu,
@@ -228,6 +257,7 @@ body.menu-locked .right-half {
     gap: clamp(10px, min(2.2vh, 1.8vw), 22px);
     margin: 0;
     overflow: hidden;
+    width: 100%;
 }
 
 .panel-content-only {
